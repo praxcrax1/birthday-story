@@ -1,0 +1,27 @@
+# Engineering and verification
+
+**OBSERVED, 2026-12-16.** The application root is [app](../app/). Stack from [package.json](../app/package.json) and lockfile: Next.js `15.5.29` (`output: "export"`, `images: { unoptimized: true }`, `trailingSlash: true` in [next.config.mjs](../app/next.config.mjs)), React `19.3.1`, TypeScript (`strict: true` in [tsconfig.json](../app/tsconfig.json)), Tailwind CSS v4 (`@tailwindcss/postcss`), `motion` `12.43.0`, shadcn/Radix (`@radix-ui/react-slot`, `class-variance-authority`, `clsx`, `tailwind-merge`), `sharp` `0.34.5`, ESLint `9` flat config ([eslint.config.mjs](../app/eslint.config.mjs)), `@playwright/test` `1.66.0`, and `lighthouse` `13.8.0`.
+
+**Git state.** Unified workspace Git repository at workspace root (`../.git`, branch `main`, remote `origin` `https://github.com/praxcrax1/birthday-story.git`), tracking `app/`, `context/`, `AGENTS.md`, `Storyboard.code-workspace`, and `.gitignore` (consolidated from the prior sibling `app/` commit `3b1ebf4` and `context/` commit `da82cec`). Author `prakhar <prakharyologupta@gmail.com>`. Root [../.gitignore](../.gitignore) excludes `outputs/`, `.DS_Store`, and `Thumbs.db`; [app/.gitignore](../app/.gitignore) excludes `node_modules/`, `.next/`, `out/`, `photos-source/`, and `*.tsbuildinfo`.
+
+## Commands and scripts
+
+| Command in app | Behavior (`OBSERVED`) | Status |
+| --- | --- | --- |
+| `npm run photos` | Runs [optimize-photos.mjs](../app/scripts/optimize-photos.mjs). Handles missing `photos-source/` gracefully (`ENOENT` -> no-op). Processes `photo-0[1-6]`, `apology-photo`, `cyber-hub-social`, `rom-com-still.jpg`, and `rom-com-still-2`. | **VERIFIED** (`2026-12-16`, processed 6 images) |
+| `npm run build` | Runs `prebuild` (`npm run photos`) then `next build` static export to `app/out/`. Requires build-time network access for `next/font/google`. Do not run while `next dev` is running because both share `.next/`; delete stale `.next/` if incremental build hits missing `.next/types` or `/icon.svg` invariant (retry once if OneDrive holds `.next` mid-trace). | **VERIFIED** (`2026-12-16`, `Route /` `28 kB`, `First Load JS` `131 kB`) |
+| `npm run lint` | Runs `eslint .` (`next/core-web-vitals`, `next/typescript`, ignoring `.next/**`, `out/**`, `node_modules/**`, `next-env.d.ts`). | **VERIFIED** (`2026-12-16`, exit 0) |
+| `npm run typecheck` | Runs `tsc --noEmit` with `strict: true`. | **VERIFIED** (`2026-12-16`, exit 0) |
+| `python -m http.server 4183 --bind 127.0.0.1 --directory out` | Localhost-only static preview for `out/`. Note: on Windows, `python -m http.server` can drop concurrent `Promise.all` requests in `review-story.mjs`; a Node HTTP/1.1 static server avoids contention. | Manual per session |
+| `node scripts/review-story.mjs current` | Runs [review-story.mjs](../app/scripts/review-story.mjs) against `STORY_URL` (default `http://127.0.0.1:4183`) sequentially in Chromium (`390×844`, then `1280×800`). Checks `#cover[data-long]`, `document.fonts.ready`, title `"For Akanksha"`, all 30 `main section` elements, image load/decode, zero horizontal overflow, zero visible buttons on `[data-chapter="3"]`, `<audio>.paused === true` on `#cover` and `false` after scrolling to `#table-photo`, reload `scrollY === 0`, zero console/page errors, zero external requests, and outputs PNGs + `sheet-*.jpg` under `../outputs/review/current/`. | **VERIFIED** (`2026-12-16`, 30 scenes at `390×844` and `1280×800`, exit 0) |
+
+## Verification currency and artifact audit
+
+**OBSERVED, 2026-12-16.**
+- Latest `../app/` checks: `npm.cmd run lint`, `npm.cmd run typecheck`, clean `.next` delete + `npx.cmd next build` (`Route /` `28 kB`, `First Load JS` `131 kB` -> `app/out/`), 30-scene `node scripts/review-story.mjs current` at `390×844` and `1280×800`, and Cover-gate / sound-toggle Playwright verification (`COVER_GATE_OK`) all passed (`exit 0`). Visual inspection of `outputs/review/current/390-01-cover.png` and `sheet-390.jpg` confirmed clean rendering across all 30 scenes. Note: in PowerShell on this host, use `npm.cmd` because `npm.ps1` is blocked by execution policy.
+- Historical artifacts: `outputs/review/pass-1/`, `outputs/review/pass-2/`, and `outputs/review/polish/` remain from earlier pre-redesign passes. [lighthouse-final.json](../outputs/lighthouse-final.json) (`01:47:45`, mobile Performance `1`, Accessibility `1`, FCP `1.1 s`, LCP `1.1 s`, TBT `50 ms`, CLS `0`) is from the earlier 24-scene-precursor build and is **NEEDS RECHECK** on the current 30-scene export if updated Lighthouse scores are required.
+- Note on Git working tree: consolidated into unified root repository (`main` -> `origin`). Static export sits in gitignored `app/out/`.
+
+Prior Chromium checks (from the earlier 27-scene build; **NEEDS RECHECK** after latest cover/scroll/layout changes) covered six viewport widths (360–1280), gesture audio start, normal/quiet/return volume targets in both directions, mute/unmute, decoding failure, reduced-motion canvas suppression, and empty media manifest compilation. Physical iOS Safari and Android testing remains open.
+
+**Tooling.** The project MCP definition is [app/.codex/config.toml](../app/.codex/config.toml) (`npx -y shadcn@latest mcp`) paired with [components.json](../app/components.json) (`new-york`, `@react-bits` registry). Prior build used `shadcn` CLI when MCP tools were unavailable. The sandbox shell failed to launch on this host; host PowerShell ran the prior checks.

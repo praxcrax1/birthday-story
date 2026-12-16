@@ -1,0 +1,98 @@
+.art {
+  width: var(--ill-size);
+  height: var(--ill-size);
+  margin: 0;
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--ill-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--ill-color);
+}
+
+:global([data-kind="ending"]) .art {
+  width: 88px;
+  height: 88px;
+}
+
+.pinArt {
+  width: var(--pin-size);
+  height: var(--pin-size);
+}
+
+.s { opacity: .38; }
+.ac { stroke: var(--ill-accent); }
+.af { fill: var(--ill-accent); stroke: var(--ill-accent); }
+.at { fill: var(--ill-accent); fill-opacity: .16; stroke: var(--ill-accent); }
+.em { stroke: var(--ember); }
+.emf { fill: var(--ember); stroke: none; }
+.bg { fill: #0b0607; }
+
+.flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+:global([data-seen="false"]) .art .d {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+:global([data-seen="false"]) .art .f {
+  opacity: 0;
+}
+
+:global([data-seen="true"]) .art .d {
+  animation: draw var(--ill-draw-dur) cubic-bezier(.65, 0, .35, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+:global([data-seen="true"]) .art .f {
+  animation: fadeArt .8s ease 1s backwards;
+}
+
+:global([data-seen="true"][data-kind="achievement"]) .art .d {
+  animation-duration: 550ms;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+:global([data-seen="true"][data-kind="achievement"]) .art .f {
+  animation: fadeArt 350ms ease 550ms backwards;
+}
+
+:global([data-seen="true"][data-kind="ending"]) .art .d {
+  animation-delay: calc(600ms + var(--i, 0) * 55ms);
+}
+
+:global([data-active="true"][data-kind="ending"]) .art .flame {
+  animation: fadeArt .6s ease 1400ms backwards, flick 2.4s ease-in-out 2.0s infinite;
+}
+
+@keyframes draw {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+
+@keyframes fadeArt {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes flick {
+  0%, 100% { transform: scale(1, 1) rotate(0); }
+  25% { transform: scale(.96, 1.07) rotate(-2deg); }
+  50% { transform: scale(1.04, .96) rotate(1.5deg); }
+  75% { transform: scale(.98, 1.04) rotate(-1deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global([data-seen="true"]) .art .d,
+  :global([data-seen="true"]) .art .f,
+  :global([data-seen="true"][data-kind="achievement"]) .art .d,
+  :global([data-seen="true"][data-kind="achievement"]) .art .f,
+  :global([data-active="true"]) .art .flame {
+    animation: none;
+  }
+}

@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--cream);
+  --color-primary: var(--burg);
+}
+
+* { box-sizing: border-box; }
+html {
+  background: var(--bg-desktop);
+}
+body {
+  margin: 0;
+  background: var(--bg-desktop);
+  color: var(--cream);
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 320;
+  font-variation-settings: "opsz" 72, "SOFT" 0, "WONK" 0;
+  font-optical-sizing: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+button { cursor: pointer; }
+[data-slot="button"] { font-family: inherit; }
+button:focus-visible, a:focus-visible {
+  outline: 1.5px solid var(--crimson);
+  outline-offset: 4px;
+}
+::selection { background: var(--burg); color: var(--cream); }

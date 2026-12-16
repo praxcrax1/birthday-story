@@ -1,0 +1,39 @@
+:root {
+  --bg: #0c0809;
+  --bg-quiet: #090606;
+  --bg-desktop: #060303;
+  --ink: #090606;
+  --cream: #ede4d3;
+  --taupe: #b4a59b;
+  --ember: #d4b483;
+  --crimson: #b0243f;
+  --burg: #7a1428;
+  --text: var(--cream);
+  --text-dim: var(--taupe);
+  --accent: var(--burg);
+  --accent-bright: var(--crimson);
+  --hairline: rgba(237,228,211,.18);
+  --glow: radial-gradient(60% 45% at 50% 38%,rgba(122,20,40,.22),transparent 70%);
+  --gutter: 28px;
+  --desktop-measure: 540px;
+  --safe-top: env(safe-area-inset-top,0px);
+  --safe-right: env(safe-area-inset-right,0px);
+  --safe-bottom: env(safe-area-inset-bottom,0px);
+  --safe-left: env(safe-area-inset-left,0px);
+  --ease: cubic-bezier(.2,.7,.2,1);
+  --dur-in: 500ms;
+  --dur-out: 700ms;
+  --dur-backdrop: 1200ms;
+  --dur-reduced: 300ms;
+  --blank-min-h: 115svh;
+  --tap: 40px;
+  --ill-stroke: 1.5;
+  --ill-color: var(--cream);
+  --ill-accent: var(--crimson);
+  --ill-draw-dur: 1300ms;
+  --ill-size: 120px;
+  --photo-filter: saturate(.9) contrast(1.02);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-in: 300ms; --dur-backdrop: 300ms; }
+}

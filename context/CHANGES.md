@@ -1,0 +1,282 @@
+# Change and fix record
+
+Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
+
+## 2026-12-16 — Consolidate workspace into root Git repo and push to GitHub (`main`)
+
+- **Why:** Push `app/`, `context/`, `AGENTS.md`, and `Storyboard.code-workspace` together into `https://github.com/praxcrax1/birthday-story.git` (`main`).
+- **Changed:** Created root [../.gitignore](../.gitignore) (`outputs/`, `.DS_Store`, `Thumbs.db`), removed nested `../app/.git` and `./.git` so subdirectories are tracked as normal files rather than gitlinks, initialized root Git repository on `main`, updated [INDEX.md](INDEX.md), [HANDOFF.md](HANDOFF.md), [ENGINEERING.md](ENGINEERING.md), and [CHANGES.md](CHANGES.md), and pushed `main` to `origin`.
+- **Verified:** Confirmed `git status` and `git ls-files` exclude `outputs/`, `app/node_modules/`, `app/.next/`, `app/out/`, and `app/photos-source/`, with zero `160000` gitlinks before pushing to `origin/main`.
+
+## 2026-12-16 — Disable `devIndicators`, update `review-story.mjs` for Cover gate, and verify deploy build
+
+- **Why:** Hide the Next.js 15 Dev Tools floating `N` badge overlapping the Cover `ScrollCue` (`"Tap to begin"`), adapt Playwright verification to un-gate the Cover before scrolling, and verify the static export (`../app/out/`) is deploy-ready.
+- **Changed:** Set `devIndicators: false` in `../app/next.config.mjs` and updated `../app/scripts/review-story.mjs` to click `#cover` (`{ position: { x: 40, y: 120 } }`) after checking Cover silent audio and capturing the Cover screenshot.
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, clean static `npx.cmd next build` (`Route /` `28 kB`, `First Load JS` `131 kB`), `node scripts/review-story.mjs current` (30 scenes at `390×844` and `1280×800`, 0 errors), Cover-gate / `[data-sound-toggle]` / zero-`requestPermission` Playwright check (`COVER_GATE_OK`), and visual inspection of `outputs/review/current/390-01-cover.png` and `sheet-390.jpg` — all passed (`exit 0`).
+- **Git:** Committed on `../app/` `master` as `3b1ebf4` (`Disable devIndicators and update review-story for Cover gate`); `../app/` working tree is clean on `3b1ebf4`.
+
+## 2026-12-16 — Remove device-tilt; gate Cover on first tap & `click`/`keydown` audio unlock
+
+- **Why:** Eliminate iOS motion permission dialogs and guarantee real mobile user-activation before leaving Cover so music fades up smoothly as Scene 2 enters.
+- **Changed:**
+  - Removed all device-tilt / motion permission code (deleted `../app/lib/tilt.ts`, `deviceMotion` prop, and orientation listeners in `../app/components/ui/Particles.tsx` and `../app/components/Story.tsx`); `Particles.tsx` uses gentle sine/cosine idle drift (`hoverFactor`) on touch/idle and keeps `(hover: hover) and (pointer: fine)` `mouse`-only parallax on desktop.
+  - Added Cover gate (`data-gated={gated}` on `.deck`, `.deck[data-gated="true"]` `overflow-y: hidden`) in `../app/components/Story.tsx`, `../app/components/ScrollCue.tsx`, `../app/components/scenes/SceneContent.tsx`, and `../app/components/Story.module.css`: `"Tap to begin"` label beside the chevron (`1.5s` delay), `700ms` chevron nudge on swipe (`>12px`) or wheel while gated, tap/click/`ArrowDown`/`PageDown`/`Space`/`Enter` calls `audio.unlock()` first then un-gates and scrolls smoothly to `table-photo` (`data-sound-toggle` unlocks without advancing Cover).
+  - Updated `../app/hooks/useAudio.ts` to unlock strictly inside `click`/`keydown` (plus `touchstart { once: true }` `load()` warm-up) and set `1500ms` Chapter 0 -> 1 fade-up without debounce in `../app/components/Story.tsx`.
+  - Updated [PROJECT.md](PROJECT.md), [INDEX.md](INDEX.md), [HANDOFF.md](HANDOFF.md), and [ENGINEERING.md](ENGINEERING.md).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`); static build, final screenshots, and real iPhone/Android device checks deferred until user confirms final build.
+- **Git:** Committed on `master` in `../app/` (`e20ce29`) and `./`.
+
+## 2026-12-16 — Claude-guided silent-gain audio unlock, `"Tap for sound"` hint, & gravity-vector `lib/tilt.ts`
+
+- **Why:** Fix two root bugs on Cover (`level.current === 0` discarding first-tap audio unlocks and suspended `AudioContext` reporting playing), add a quiet fallback sound hint when swiping past Cover, replace raw Euler `beta`/`gamma` tilt with gimbal-free gravity-vector roll/pitch, and block mobile touch/compatibility-mouse jitter on particles.
+- **Changed:**
+  - `../app/hooks/useAudio.ts`, `../app/components/Story.tsx`, `../app/components/Story.module.css`: Replaced `useAudio` with silent `gain = 0` Web Audio unlock in synchronous `click`/`keydown` (plus `(hover: hover) and (pointer: fine)` scroll), `navigator.audioSession.type = "playback"`, `touchstart` `load()` warming, chapter gain-only `linearRampToValueAtTime`, explicit `[data-sound-toggle]` handling, and a 1.2s-delayed `"Tap for sound"` hint + 1.6s toggle ring pulse (auto-hidden after unlock, 5s, or Chapter 3).
+  - `../app/lib/tilt.ts`, `../app/components/ui/Particles.tsx`, `../app/components/Story.tsx`: Derived portrait roll/pitch from the 3D gravity vector (`±25°` full range, ~6s slow recentering), shared first-tap `requestTilt()` right after `audio.unlock()`, gated pointer listeners strictly to `(hover: hover) and (pointer: fine)` (`pointerType === "mouse"`, cleared on `pointerleave`/`pointercancel`/`blur`), added `rotX`/`rotY` 3D rotation parallax (`2.2×` on touch viewports) + gentle idle sine/cosine fallback when denied/idle, and paused tilt cleanly when backgrounded or paused.
+  - Updated [PROJECT.md](PROJECT.md), [INDEX.md](INDEX.md), [HANDOFF.md](HANDOFF.md), and [ENGINEERING.md](ENGINEERING.md).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`); final `next build`, screenshot pass, and physical-device verification deferred until user finishes live testing.
+- **Git:** `../app/` and `./` changes left uncommitted per [MAINTENANCE.md](MAINTENANCE.md).
+
+## 2026-12-16 — Disable `Particles` touch/click waves and add `deviceorientation` tilt parallax
+
+- **Why:** User requested removing the click/touch ripple wave on particles and using phone motion/tilt to animate particle parallax dynamically instead.
+- **Changed:** Added `deviceMotion` prop to `../app/components/ui/Particles.tsx` (ignores `touch` pointer moves/presses, listens to `deviceorientation` normalized against initial holding angle `±30°`, and requests iOS `DeviceOrientationEvent.requestPermission()` once on tap when required); passed `clickBurst={false}` and `deviceMotion` in `../app/components/Story.tsx`. Updated [PROJECT.md](PROJECT.md), [INDEX.md](INDEX.md), [HANDOFF.md](HANDOFF.md), and [ENGINEERING.md](ENGINEERING.md).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, and `npx.cmd next build` (`Route /` `28 kB`, `First Load JS` `131 kB`) passed (`exit 0`); live phone gyroscope behavior (`deviceorientation`) and final screenshots remain to be verified by the user / at end of session.
+- **Git:** `../app/` and `./` changes left uncommitted per [MAINTENANCE.md](MAINTENANCE.md).
+
+## 2026-12-16 — Mobile audio preload, `touchend` race fix, and `data-blocked` pulse
+
+- **Why:** Scrolling down from Cover on mobile could leave audio blocked without starting cleanly on `touchend` or hinting that a tap is needed if the browser rejects scroll-autoplay.
+- **Changed:**
+  - Preloaded `<audio src={manifest.audio}>` at mount in `../app/components/Story.tsx` (instead of assigning `src` lazily inside `scroll`), and primed in `onTouchStart`.
+  - Fixed `../app/hooks/useAudio.ts` so `onScroll` does not lock out `touchend`/`pointerup` (`playing.current` now only flips after `play()` resolves, and `starting.current` shields in-flight activation from being canceled by momentum scroll frames), and exposed `needsTap` (`data-blocked="true"` ember border pulse in `../app/components/Story.module.css`).
+  - Updated [PROJECT.md](PROJECT.md), [INDEX.md](INDEX.md), [HANDOFF.md](HANDOFF.md), and [ENGINEERING.md](ENGINEERING.md).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npx.cmd next build` (`Route /` `28 kB`, `First Load JS` `131 kB`), Playwright `check-audio.mjs` (preloaded src on Cover, simulated `NotAllowedError` -> `data-blocked="true"`, tap unlock, mute pause after fade, unmute resume), and `node scripts/review-story.mjs current` across all 30 scenes at `390×844` and `1280×800` (`exit 0`).
+- **Git:** `../app/` and `./` changes left uncommitted per [MAINTENANCE.md](MAINTENANCE.md).
+
+## 2026-12-16 — Merge `backdrop/particles` into `master` & apply React Bits `Particles` sparkle preset (`230397b`)
+
+- **Why:** User selected `backdrop/particles` over `backdrop/galaxy`, requested merging it into `master`, and supplied the React Bits `<Particles />` sparkle preset (`#ffffff`, `#d8e4ff`, `#fff1d6`, `420` count, `glow: 0.9`, `twinkle: 0.7`, `hoverEffect: "parallax"`).
+- **Changed:** Merged `backdrop/particles` (`f94c074` in `../app/`, `fd3da52` in `./`) into `master` and updated `<Particles />` props in `../app/components/Story.tsx` to `particleColors={["#ffffff","#d8e4ff","#fff1d6"]}`, `particleCount={420}`, `particleSpread={10}`, `speed={0.1}`, `particleBaseSize={120}`, `glow={0.9}`, `twinkle={0.7}`, `moveParticlesOnHover`, `hoverEffect="parallax"`, `shape="sparkle"`, `intro={false}`, `pixelRatio={1}`, `paused={flatBackdrop || ending}`. Updated [PROJECT.md](PROJECT.md), [INDEX.md](INDEX.md), [HANDOFF.md](HANDOFF.md), and [ENGINEERING.md](ENGINEERING.md).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npx.cmd next build` (`Route /` `27.8 kB`, `First Load JS` `131 kB`), Playwright `check-particles.mjs` (`cover`/`choices`/`sorry-a`/`apology`, zero errors), and `node scripts/review-story.mjs current` across all 30 scenes at `390×844` and `1280×800` (`exit 0`). Visually inspected `cover-390.png`, `choices-390.png`, `sorry-390.png`, `apology-390.png`, and [sheet-390.jpg](file:///c:/Users/praxc/OneDrive/Desktop/Her%20birthday/outputs/review/current/sheet-390.jpg).
+- **Git:** Committed on `master` in `../app/` (`230397b`) and `./`.
+
+## 2026-12-16 — Restore backdrop effects on `apology` scene (`backdrop/particles`)
+
+- **Why:** User requested bringing backdrop effects back on during `"Whatever happens, I’m grateful for what we had."` (`apology`) across both experiment branches.
+- **Changed:** Split `flatBackdrop = quiet && active.kind !== "apology"` in `../app/components/Story.tsx` so `.quietBackdrop` lifts to reveal `Grainient` + `Particles` and `paused` resumes on `apology`, while keeping Chapter 3 silent audio, hidden sound toggle, and dimmed progress bar intact. Updated [PROJECT.md](PROJECT.md), [INDEX.md](INDEX.md), [HANDOFF.md](HANDOFF.md), and [ENGINEERING.md](ENGINEERING.md).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npx.cmd next build` (`Route /` `27.9 kB`, `First Load JS` `131 kB`), and Playwright `check-particles.mjs` (`apology-390.png` shows stars + burgundy glow over couple photo, zero errors).
+- **Git:** Committed on branch `backdrop/particles` in `../app/` (`f94c074`) and `./`.
+
+## 2026-12-16 — React Bits `Particles` star overlay over `Grainient` backdrop
+
+- **Why:** User wanted gentle animated starlight over the dark wine gradient so the backdrop feels alive rather than static.
+- **Changed:**
+  - Installed React Bits `@react-bits/Particles-TS-TW` into `../app/components/ui/Particles.tsx`.
+  - Layered `<Particles>` inside `.backdropLayer` over `<Grainient>` in `../app/components/Story.tsx` (`shape="sparkle"`, `150` warm `#ede4d3`/`#d4b483`/`#f6eedd` stars, `particleSpread={6}` tuned for portrait mobile FOV, `particleBaseSize={165}`, gentle upward drift `0.4`, `twinkle={0.65}`, `opacity={0.88}`, `pixelRatio={1}`, `paused={quiet || ending}`, disabled under reduced motion), keeping original `Grainient` settings (`speed={0.18}`, `flow={0.42}`, `softness={1.1}`, `silk={0.22}`).
+  - Updated `../app/CREDITS.md`, [PROJECT.md](PROJECT.md), [INDEX.md](INDEX.md), [HANDOFF.md](HANDOFF.md), and [ENGINEERING.md](ENGINEERING.md).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npx.cmd next build` (`Route /` `27.9 kB`, `First Load JS` `131 kB`), and Playwright `check-particles.mjs` (`2` WebGL canvases on Cover, flat `#090606` preserved in Chapter 3, zero console/page errors) passed (`exit 0`).
+- **Git:** Committed on branch `backdrop/particles` in `../app/` (`f38c64a`, branched from `master` `c77f75c`) and `./`.
+
+## 2026-12-16 — Second rom-com film still (`tv-2`, 30 scenes)
+
+- **Why:** User uploaded a second movie still (*To All the Boys I've Loved Before*) to place right after the `tv` movie rec slide with `"This one too. Gotta finish watching part 2 and 3."`.
+- **Changed:**
+  - Copied `media_1797411114606_708a6838.webp` to `../app/photos-source/rom-com-still-2.webp`, extended `../app/scripts/optimize-photos.mjs` to encode `../app/public/assets/stills/rom-com-still-2.jpg` (`1024×716`, stripped EXIF/XMP/IPTC/ICC), and wired `still2` (`focal: "50% 35%"`) across `../app/config/assets.config.ts`, `../app/app/page.tsx`, and `../app/components/scenes/SceneContent.tsx`.
+  - Added scene `tv-2` (`kind: "film"`, `still: "still2"`) immediately after `tv` in `../app/config/story.config.ts` (bringing deck total to 30 scenes).
+  - Updated [ASSETS.md](ASSETS.md), [PROJECT.md](PROJECT.md), [INDEX.md](INDEX.md), [HANDOFF.md](HANDOFF.md), and [ENGINEERING.md](ENGINEERING.md).
+- **Verified:** `npm.cmd run photos` (`Prepared stills/rom-com-still-2.jpg (1024 × 716)`), `npm.cmd run lint`, `npm.cmd run typecheck`, `npx.cmd next build` (`Route /` `27.6 kB`, `First Load JS` `131 kB`), `375×667` zero-overflow check (`scrollHeight === 667` across `gem`..`tv-b` including `tv-2`), and `node scripts/review-story.mjs current` across all 30 scenes at `390×844` and `1280×800` (`exit 0`). Visually inspected [390-15-tv-2.png](file:///c:/Users/praxc/OneDrive/Desktop/Her%20birthday/outputs/review/current/390-15-tv-2.png) and `outputs/review/current/sheet-390.jpg`.
+- **Git:** Committed in `../app/` (`c77f75c`) and `./`.
+
+## 2026-12-16 — Chapter 2 copy refinement (`gem`..`tv-b`)
+
+- **Why:** User refined Chapter 2 wording to sound more personal and natural (`gem`, `choices`, `games`, `badminton`, `pasta`, `pasta-b`, `tv`, `tv-b`).
+- **Changed:** Updated text entries for `gem`, `choices`, `games`, `badminton`, `pasta`, `pasta-b`, `tv`, and `tv-b` in `../app/config/story.config.ts`, preserving typographic apostrophes (`’`) and all 29 scenes.
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npx.cmd next build` (`Route /` `27.5 kB`, `First Load JS` `130 kB`), Playwright `375×667` zero-overflow check (`scrollHeight === 667` across all 8 edited scenes), and `node scripts/review-story.mjs current` across all 29 scenes at `390×844` and `1280×800` (`exit 0`). Visually inspected `390-14-tv.png`, `390-10-games.png`, and `outputs/review/current/sheet-390.jpg`.
+- **Git:** Committed in `../app/` (`c77f75c`) and `./` alongside `tv-2`.
+
+## 2026-12-16 — Revisions 3, 5 & 6: Cover composition, beckoning ScrollCue, top Progress bar, and Achievement trophy confetti
+
+- **Why:** User requested Revision 5 (title-page Cover sizing at `46%` vertical center and unified Achievement group with trophy-cup confetti bursts), Revision 3 (global top `2px` active-scene `Progress` bar with default/apology/light themes), and Revision 6 (beckoning cream `28×28` chevron `ScrollCue` replacing earlier line/arrow cues, tapping to advance + unlock audio, dismissing permanently after leaving cover).
+- **Changed:**
+  - Cover & `ScrollCue`: added `../app/components/ScrollCue.tsx`, `useAudio().unlock`, and `useScenes().leftCover`; updated `../app/components/scenes/SceneContent.tsx`, `../app/components/Story.tsx`, and `../app/components/Story.module.css` (`clamp(56px,17.5vw,68px)` `.coverTitle`, `16px` subtitle gap, `calc(var(--safe-bottom) + 64px + 8svh)` bottom padding, `1.5s`-delayed `beckon` chevron loop, tap scroll + `/assets/audio/earrings.mp3` unlock, `400ms` permanent fade-out, static `.7` under reduced motion).
+  - Top progress bar: added `../app/components/Progress.tsx` (`data-theme="default"|"apology"|"light"`, `data-hidden` on cover, `max-width: 540px`, `top: env(safe-area-inset-top, 0px)` above `.deck` at `z-index: 20`) driven by `activeIndex` in `../app/components/Story.tsx`; removed unused `../app/hooks/useScrollProgress.ts`.
+  - Achievement & confetti: updated `../app/components/Confetti.tsx`, `../app/components/illustrations/Illustrations.module.css`, `../app/components/Story.tsx`, and `../app/components/Story.module.css` (`18px`/`8px` group spacing, `900ms` trophy draw -> `1050ms` label -> `1200ms` `UNC STATUS` + two `120ms`-spaced crimson/ember/cream bursts originating from `#achievement svg` cup, `2.8s` fall with bottom fade behind `.deck` at `z-index: 1`).
+  - Updated [PROJECT.md](PROJECT.md), [ENGINEERING.md](ENGINEERING.md), [HANDOFF.md](HANDOFF.md), and [INDEX.md](INDEX.md).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npx.cmd next build` (`Route /` `27.5 kB`, `First Load JS` `130 kB`), `node scripts/review-story.mjs current` across all 29 scenes at `390×844` and `1280×800` (`exit 0`), and Playwright checks confirming Cover (`68px`, `16px` gap, `46.00%` center), `ScrollCue` (`1.5s` delay, tap -> `#table-photo` + `audioPaused: false`, permanent dismiss on return, reduced-motion static), `Progress` themes/widths (`540px` desktop), and Achievement `1200ms` cup confetti layer (`zIndex: 1` behind `.deck` `2`). Visually inspected `cover-390.png`, `ending-390.png`, and `outputs/review/current/sheet-390.jpg`.
+- **Git:** Committed `../app/` (`7180d93`) and `./`.
+
+## 2026-12-16 — Copy Deck v2 (29 scenes), cyber-hub-social booth photo, high-res photo-01 + caption, star chart removed
+
+- **Why:** User supplied Copy Deck v2, new `1024×682` `cyber-hub-social.jpg` booth photo, higher-resolution `876×1024` `photo-01.jpg`, requested adding `(proof you’re hot)` under `portrait`, removing the star-chart scene/assets, and removing `+` sparkles from `Trophy`.
+- **Changed:**
+  - Updated `../app/config/story.config.ts` with all 29 scenes verbatim (added `drinks` and `clicked`; replaced `map` with `table-photo`; removed `sky`; kept `"Anyway..."` and typographic apostrophes).
+  - Removed `sky` scene/component/asset (`star-sky-3pm.png`/`.webp`) and `map` handler (`MapPin` / `.mapMedia` / `.skyMedia`) from `../app/app/page.tsx`, `../app/components/scenes/SceneContent.tsx`, `../app/components/Story.module.css`, `../app/styles/tokens.css`, and `../app/scripts/optimize-photos.mjs`.
+  - Added `cyber-hub-social.jpg` (`1024×682`, `1:1` crop, `focal: "100% 60%"`), updated `photo-01.jpg` (`876×1024`, `focal: "50% 60%"`, `caption: "(proof you’re hot)"`) in `../app/config/assets.config.ts` and `../app/photos-source/`.
+  - Removed `+` sparkle paths from `Trophy` in `../app/components/illustrations/Illustrations.tsx` while keeping the crimson star.
+  - Refreshed `../outputs/claude-share/` (3 composite JPEGs) and updated [ASSETS.md](ASSETS.md), [PROJECT.md](PROJECT.md), [ENGINEERING.md](ENGINEERING.md), [HANDOFF.md](HANDOFF.md), and [INDEX.md](INDEX.md).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run photos`, `npx.cmd next build` (`Route /` `26.7 kB`, `First Load JS` `130 kB`), `node scripts/review-story.mjs current` across all 29 scenes at `390×844` and `1280×800` (`exit 0`), and `375×667` fit checks (`overflows: []`; `games` and `pasta` both `667/667` at `23px`), dynamic progress bar (`scaleX(0.0357143)` at scene 1), and audio/quiet-toggle triggers (`quiet-in` hidden, `anyway` restored) passed. Visually inspected `sheet-390.jpg`, `390-02-table-photo.png`, `390-08-portrait.png`, `390-26-achievement.png`, `375-games.png`, and `375-pasta.png`.
+- **Git:** Committed in `../app/` (`4fc74f6`) and `./`.
+
+## 2026-12-16 — Revision 2: vertical centering, full-bleed sky Ending (no cake/fade), and Cover arrow cue
+
+- **Why:** User requested vertically centering all story blocks slightly above true center, rebuilding Ending as a full-screen beach photo with `#2B0E14` sky text (then removing the cake and bottom dark gradient), switching the Ending sound toggle to a dark theme on mobile, and replacing the Cover's vertical golden line with a small indicative arrow.
+- **Changed:**
+  - Updated `.scene` in `../app/components/Story.module.css` to `justify-content: center` with `calc(var(--safe-top) + 64px)` top padding and `calc(var(--safe-bottom) + 64px + 5svh)` bottom padding, and capped `.media` / `.media > img` (`52svh`) and `.skyMedia` (`46svh`) so media + caption stay inside `375×667`.
+  - Rebuilt Ending in `../app/components/Story.tsx`, `../app/components/scenes/SceneContent.tsx`, `../app/components/Story.module.css`, and `../app/scripts/review-story.mjs` (`photo-02.jpg` `1206×1574` full-bleed `object-position: 50% 0%`, subtle top cream sky scrim, `#2B0E14` `.endText` with soft cream text-shadow, `800ms`/`300ms`/`500ms` fade choreography, dark-themed `.soundToggle[data-theme="light-photo"]` scoped to `<600px` mobile viewports, and removed cake + bottom dark fade).
+  - Replaced Cover's `1px × 40px` vertical line with an indicative `18px` downward SVG arrow (`nudgeDown` animation) in `../app/components/scenes/SceneContent.tsx` and `../app/components/Story.module.css`.
+  - Refreshed `../outputs/claude-share/` (3 composite JPEGs).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` (`Route /` `27.2 kB`, `First Load JS` `130 kB`), `node scripts/review-story.mjs current` across all 28 scenes at `390×844` and `1280×800` (`exit 0`), and Playwright `375×667` zero-overflow + `data-theme="light-photo"` checks passed. Visually inspected `390-01-cover.png`, `390-28-ending.png`, `1280-28-ending.png`, and `375-ending.png`.
+- **Git:** Committed `../app/` as `459a4da` (`Mobile polish, Grainient backdrop, Fraunces typography, snap deck, and sky ending`) and `./` on `master` per user request.
+
+## 2026-12-16 — Single-container mandatory snap deck, gated active reveals, unified 4/5 photos, and rebuilt Ending
+
+- **Why:** Tall document-scrolled scenes allowed upcoming scene content to peek below the active view, and Ending needed the photo flush to the top and sides with text below the subject.
+- **Changed:**
+  - Replaced document scroll with a single `.deck` snap container (`height: 100svh; height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain`) in `../app/components/Story.tsx` and `../app/components/Story.module.css`; set every `.scene` to `height: 100svh; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden;` (`16svh` bottom anchor).
+  - Updated `../app/hooks/useScenes.ts` (`{ root: deckEl, threshold: [0, 0.25, 0.6, 0.85, 1] }`), `../app/hooks/useScrollProgress.ts` (`deckEl` scroll + 1px 15% cream progress bar), and `../app/hooks/useAudio.ts` (`deckEl` scroll/wheel/touch listeners) so content reveals only when `intersectionRatio >= 0.6` (`450ms` opacity fade + `120ms`/`240ms` child stagger), while `data-seen="true"` triggers one-shot SVG draw-on in `../app/components/illustrations/Illustrations.module.css`.
+  - Unified all in-scene photos/map/still to `aspect-ratio: 4/5`, `border-radius: 2px`, `saturate(.9) contrast(1.02)`, and `box-shadow: none` in `../app/styles/tokens.css` and `../app/components/Story.module.css`.
+  - Rebuilt Ending in `../app/components/scenes/SceneContent.tsx` and `Story.module.css` (`justify-content: flex-start`, flexing `.endPhoto` touching top and side edges with `object-position: 50% 38%` and bottom `72px` mask fade, followed by `.endTitle` `+200ms`, `.endSign` `+400ms`, and `88px` `.endCake` with flame `+1000ms`), and restored soft looping opacity pulse on Cover's `1px × 40px` ember scroll cue.
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` (`Route /` `27.1 kB`, `First Load JS` `130 kB`), `node scripts/review-story.mjs current` across all 28 scenes at `390×844` and `1280×800` (`exit 0`, 0 errors), and Playwright `375×667` zero-overflow + mid-drag (`50%`) gating assertions passed. Visually inspected `sheet-390.jpg`, `390-28-ending.png`, `375-ending.png`, `1280-28-ending.png`, `390-13-tv.png`, and `390-22-apology.png`. Physical iOS Safari / Android Chrome `scroll-snap-stop` and touch drag feel remain open.
+- **Git:** Committed `../app/` as `459a4da` (`Mobile polish, Grainient backdrop, Fraunces typography, snap deck, and sky ending`) and `./` on `master` per user request.
+
+## 2026-12-16 — Unify typography, left-aligned bottom-anchored layout, .media framing, and Ending hero
+
+- **Why:** Follow-up architectural refactor to eliminate mixed type voices, centered/left-aligned inconsistency, mixed card/arch/circle frames, and generic tells while preserving all copy, scene order, audio, Grainient backdrop, quiet chapter, confetti, and SVG geometry.
+- **Changed:**
+  - Pinned variable `Fraunces` globally on `body` (`font-weight: 320`, `font-variation-settings: "opsz" 72, "SOFT" 0, "WONK" 0`, `font-optical-sizing: none`) in `../app/app/globals.css` and `../app/styles/tokens.css`, and replaced all ad-hoc typography with strictly `.tDisplay`, `.tBody`, and `.tQuiet` in `../app/components/Story.module.css` (removing all italics, uppercase transforms, positive tracking, ember/crimson/gradient text, and hover rules in `../app/components/ui/button.tsx`).
+  - Split long prose scenes (`pg`, `pasta-b`, `tv-b`) in `../app/config/story.config.ts` (now **28 scenes**, 27 without memory portrait) and switched `"Achievement unlocked"` to sentence case.
+  - Unified `.scene` in `../app/components/Story.module.css` and `../app/components/scenes/SceneContent.tsx` to left-aligned, bottom-anchored `flex-end` (`100svh`, `18svh` bottom offset, `22px` vertical stack gap), applied `.media` (`2px` radius, `4/5` aspect ratio) to photos/map/still, rendered the star chart uncropped (`mix-blend-mode: screen`) free on the backdrop, stripped the bordered Achievement card and Cover hairline/label (`1px × 40px` ember scroll line draws down once), replaced the Ending arch with full-bleed masked `.heroPhoto` (`1/1.1`, `max-height: 46dvh`) overlapped `-40px` by the upright ending title, and simplified scene reveals to a single `500ms` fade.
+  - Normalized all standalone illustrations (`120px`, left-aligned, non-looping draw-on except cake flame flicker) in `../app/components/illustrations/Illustrations.module.css` and `Illustrations.tsx`; regenerated `../outputs/claude-share/` (3 composite JPEGs totaling `868 KB`).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` (`Route /` `27.1 kB`, `First Load JS` `130 kB`), `node scripts/review-story.mjs current` across all 28 scenes at `390×844` and `1280×800` (`exit 0`, 0 errors), and CSS grep audit confirming only `.tDisplay`/`.tBody`/`.tQuiet` exist. Visually inspected `sheet-390.jpg` and individual mobile PNGs (`cover`, `sky`, `achievement`, `ending`).
+- **Git:** Committed `../app/` as `459a4da` (`Mobile polish, Grainient backdrop, Fraunces typography, snap deck, and sky ending`) and `./` on `master` per user request.
+
+## 2026-12-16 — Variable Fraunces typography, editorial Cover/Achievement/Ending layouts, and 7 bespoke SVG illustrations
+
+- **Why:** User disliked Newsreader and generic 24×24 icons, requested applying Claude's design spec (single variable `Fraunces` font, poster-style cover, framed Achievement certificate card, arch-framed Ending portrait, and 7 bespoke `120×120` SVGs), and asked for current screenshots.
+- **Changed:**
+  - Switched `../app/app/layout.tsx`, `../app/styles/tokens.css`, and `../app/app/globals.css` to variable `Fraunces` (`axes: ["opsz", "SOFT", "WONK"]`, normal + italic) with optical-size presets for cover, punchy short lines, 4–5 line paragraphs, ember metadata/labels, gradient `UNC STATUS`, and ending signoff.
+  - Updated `../app/components/scenes/SceneContent.tsx` and `../app/components/Story.module.css`: bottom-weighted left-aligned cover (`Hi` / italic ember `Akanksha,`, ember hairline, subtitle, vertical `SCROLL` hairline, circular frosted sound button); double-bordered Achievement certificate card (`achCard`) with `confetti` moved behind `.story` (`z-index: 1` vs `2`) and single-line hairline-flanked `Achievement Unlocked`; arch-framed Ending portrait (`border-radius: 126px 126px 20px 20px`) above `Happy birthday,` / italic ember `Akanksha.`, `Peace out. xoxo`, and `Cake`.
+  - Replaced icon-library SVGs in `../app/components/illustrations/Illustrations.tsx` and `Illustrations.module.css` with all 7 bespoke `viewBox="0 0 120 120"` drawings (`Badminton`, `Pasta` bowl with spoon, `Dessert`, `Trophy`, `Wheelchair` with crimson bow, `Cake` with flickering flame, `MapPin` with ground ripples) at `104px` (`--pin-size: 62px`) with JS-assigned `pathLength="1"`/`--i` draw-on animations. Updated `../app/CREDITS.md`.
+  - Updated `../app/scripts/review-story.mjs` to run `390×844` and `1280×800` sequentially (avoiding headless WebGL2 SwiftShader contention) and packaged fresh 25-scene screenshots into `../outputs/claude-design-review.zip` (`26.48 MB`).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` (`Route /` `27.7 kB`, `First Load JS` `131 kB`), and `node scripts/review-story.mjs current` passed across all 25 scenes at `390×844` and `1280×800` with 0 errors. Visually inspected `sheet-390.jpg` and individual PNGs (`cover`, `map`, `first-date`, `badminton`, `pasta`, `dessert`, `achievement`, `wheelchair`, `ending`). Physical mobile device testing remains open.
+- **Git:** Committed `../app/` as `459a4da` (`Mobile polish, Grainient backdrop, Fraunces typography, snap deck, and sky ending`) and `./` on `master` per user request.
+
+## 2026-12-16 — Mobile polish: Grainient backdrop, split first date, Web Audio fade, ending height, cover greeting, and icon illustrations
+
+- **Why:** User reported mobile background shifting on scroll, overloaded first-date slide before the stars, missing music fade into the apology chapter on mobile, off-center/stuck ending on mobile, bland cover, scoreboard box under badminton, missing pasta bowl with spoon, clunky custom illustrations, and inconsistent fonts.
+- **Changed:**
+  - Replaced `../app/components/ui/Silk.tsx` with React Bits `Grainient` (`@react-bits/Grainient-TS-TW`) at `../app/components/ui/Grainient.tsx` (linear espresso-burgundy ramp, `interactive={false}`, `clickSwirl={false}`, guarded `ResizeObserver`), and anchored `.backdrop` in `../app/components/Story.module.css` to `height: 100lvh` without drift animation.
+  - Split `map` and `first-date` (`"I was sick that day..."`) into separate slides before `sky` and updated the cover copy (`"Hi Akanksha,"` + `"Made a little something for you on your special day. Hope you like it!"`) in `../app/config/story.config.ts` and `../app/components/scenes/SceneContent.tsx` (now 25 scenes).
+  - Updated `../app/hooks/useAudio.ts` to lazily route `<audio>` through `AudioContext` + `MediaElementAudioSourceNode` + `GainNode` on user gesture so volume ramps (`0.35 -> 0 -> 0.25`) work on mobile browsers (including iOS Safari where `HTMLAudioElement.volume` is read-only), keeping silent `gain = 0` during Chapter 3 quiet transition.
+  - Removed `overscroll-behavior-y: none` in `../app/app/globals.css` and updated `.scene[data-kind="ending"]` to `min-height: 100dvh` with centered flex layout and `36dvh` closing photo sizing in `../app/components/Story.module.css`.
+  - Updated fonts in `../app/app/layout.tsx`, `../app/styles/tokens.css`, and `../app/components/Story.module.css` to `Newsreader` + `Plus_Jakarta_Sans`; replaced custom SVG illustrations in `../app/components/illustrations/Illustrations.tsx` and `Illustrations.module.css` with uniform-stroke 24×24 icons from Lucide, Tabler, and Hugeicons (`54px` max height). Updated `../app/CREDITS.md`.
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` (`Route /` `26.5 kB`, `First Load JS` `129 kB`), and `node scripts/review-story.mjs current` against `app/out/` passed across all 25 scenes at `390×844` and `1280×800`. Physical mobile device audio fade/scroll and updated Lighthouse recheck remain open; font/asset redesign awaiting user direction via Claude prompt.
+- **Git:** Committed `../app/` as `459a4da` (`Mobile polish, Grainient backdrop, Fraunces typography, snap deck, and sky ending`) and `./` on `master` per user request.
+
+## 2026-12-16 — Replace apology photo with evening string-lights couple photo
+
+- **Why:** User uploaded a preferred couple photo for the Chapter 3 `apology` scene.
+- **Changed:** Replaced `../app/photos-source/apology-photo.jpg` (`196,509 B`), ran `npm.cmd run photos` (`optimize-photos.mjs`) to regenerate metadata-stripped `../app/public/assets/photos/apology-photo.jpg` (`768×1024`, `161,336 B`), and updated `us-1` `alt` and `focal` (`"50% 62%"`) in `../app/config/assets.config.ts`. Updated [ASSETS.md](ASSETS.md).
+- **Verified:** `npm.cmd run photos`, `npm.cmd run lint`, and `npm.cmd run typecheck` passed (`exit 0`); visually inspected rendered `#apology` scene at `390×844` against `http://localhost:3000`.
+- **Git:** `../app/` (`public/assets/photos/apology-photo.jpg`, `config/assets.config.ts`) and `./` updates left uncommitted.
+
+## 2026-12-16 — Use story serif for date label and unbox achievement scene
+
+- **Why:** User requested switching `"20/02/2025"` and `"Achievement Unlocked"` / `"UNC STATUS"` to the default story serif font and removing the card/box framing from the achievement scene.
+- **Changed:** Switched `.label` in `../app/components/Story.module.css` to italic `--font-serif` (`--fs-story-sm`, dimmed cream, no uppercase tracking; kept `.soundToggle` on `--font-sans`) and used `oldstyle-nums` on `.mapScene .label`; removed the card box, circular medal badge, and `drop` animation override from `.achievement` in `../app/components/Story.module.css` and `../app/components/scenes/SceneContent.tsx` (rendering full unboxed `<Art name="trophy" />` above italic serif `"Achievement Unlocked"` and `"UNC STATUS"`). Updated [PROJECT.md](PROJECT.md).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`); visually inspected rendered `390×844` Chromium screenshots of `#map` and `#achievement` against `http://localhost:3000`. `npm.cmd run build` and `node scripts/review-story.mjs current` remain `NEEDS RECHECK` with `next dev` stopped.
+- **Git:** Committed `../app/` as `4f70762` (`Auto-play music on scroll, use story serif labels, unbox achievement`) and committed `./` on `master` per user request.
+
+## 2026-12-16 — Start music on scroll down and shorten initial fade-in
+
+- **Why:** User requested music to play as soon as they scroll down instead of having to manually start it, and reported a slow initial ramp after scroll/click.
+- **Changed:** Updated `../app/hooks/useAudio.ts` to auto-start audio on downward `scroll`/`wheel`/`touchmove`, handle browser `NotAllowedError` autoplay blocks without failing/hiding the toggle (retrying on `touchend`/`pointerdown`/`click`/`keydown` outside buttons, setting `started` only after `play()` resolves, and preserving manual mute preference); shortened `AUDIO_COVER_FADE_MS` from `2000` to `500` in `../app/config/settings.ts`; updated `../app/scripts/review-story.mjs` to expect `<audio>.paused === true` on `#cover` and `false` after scrolling to `#map`. Updated [PROJECT.md](PROJECT.md) and [ENGINEERING.md](ENGINEERING.md).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck`, and a Playwright Chromium probe against `http://localhost:3000` (`next dev`) passed (`exit 0`), covering scroll auto-start, mute/unmute across scroll, Chapter 3 silence / Chapter 4 resume, and `NotAllowedError` recovery via page click or Sound button. `npm.cmd run build` and `node scripts/review-story.mjs current` remain `NEEDS RECHECK` with `next dev` stopped.
+- **Git:** Committed `../app/` as `4f70762` (`Auto-play music on scroll, use story serif labels, unbox achievement`) and committed `./` on `master` per user request.
+
+## 2026-12-16 — Package review zip for external design and context audit
+
+- **Why:** User requested a zip package explaining the storyboard flow with screenshots for Claude's review of `context/` and overall design.
+- **Changed:** Captured fresh 24-scene `390×844` screenshots (`sheet-390.jpg` + `390-*.png`) of `26bca12` into `../outputs/review/current/` (cleaned 4 stale `04-portrait`/`05-gem` files from an earlier order); created `../outputs/storyboard-claude-review.zip` (`15.64 MB`, 100 entries) containing `REVIEW_GUIDE.md`, `AGENTS.md`, `Storyboard.code-workspace`, `context/`, `app/` source (excluding `node_modules/`, `.next/`, `out/`, `photos-source/`, and `public/assets/`), `screenshots/mobile-390/`, and `screenshots/desktop-1280/`.
+- **Verified:** Verified zip integrity and entry list (`System.IO.Compression.ZipFile`), confirmed `390×844` capture of `26bca12` passed zero horizontal overflow across 24 scenes, and confirmed `../app/` remains clean on `26bca12` (also observed `localhost:3000` `next dev` PID `25440` currently returns HTTP 500 on `.next/server/app/page.js` until restarted).
+- **Git:** `../app/` clean at `26bca12`; this `./CHANGES.md` entry left unstaged per [MAINTENANCE.md](MAINTENANCE.md).
+
+## 2026-12-16 — Stop scroll cleanly at centered ending scene
+
+- **Why:** User asked to prevent scrolling past the centered last page.
+- **Changed:** Set `--ending-space: 0px` in `../app/styles/tokens.css`, set `.scene[data-kind="ending"]` to `min-height: 100svh; margin-bottom: var(--ending-space)` with balanced `--s-6` block padding in `../app/components/Story.module.css`, and updated [PROJECT.md](PROJECT.md).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`); `build` and `review-story.mjs` remain `NEEDS RECHECK` with `next dev` stopped.
+- **Git:** Committed `../app/` as `26bca12` (`Refine cover, map, portraits, scroll smoothness, and ending`) and committed `./` on `master` per user request.
+
+## 2026-12-16 — Update achievement and wheelchair copy
+
+- **Why:** User requested removing `"23 / 23 years"` from `achievement` and adding `"but yk logistics"` to `wheelchair`.
+- **Changed:** Removed `"23 / 23 years"` and added `"but yk logistics"` in `../app/config/story.config.ts`; removed unused `CountUp` dynamic import, `active`/`reduced` props, and `.years` markup/CSS from `../app/components/scenes/SceneContent.tsx`, `../app/components/Story.tsx`, and `../app/components/Story.module.css`. Updated [PROJECT.md](PROJECT.md), [ENGINEERING.md](ENGINEERING.md), and [HANDOFF.md](HANDOFF.md).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`) after final `app/` edit; `build` and `review-story.mjs` remain `NEEDS RECHECK` with `next dev` stopped.
+- **Git:** Committed `../app/` as `26bca12` (`Refine cover, map, portraits, scroll smoothness, and ending`) and committed `./` on `master` per user request.
+
+## 2026-12-16 — Add cover scroll-up arrow and first-page sound toggle
+
+- **Why:** User requested a small scroll-up arrow and a top-right mute/sound icon toggle on the cover page.
+- **Changed:** Restored `.scrollCue` on `cover` in `../app/components/scenes/SceneContent.tsx` and `../app/components/Story.module.css` as a subtle upward arrow with gentle `nudgeUp` animation (disabled under `prefers-reduced-motion`); enabled the top-right `SoundIcon` toggle on `cover` in `../app/components/Story.tsx` with `soundOn = audio.enabled && audio.started`. Updated [PROJECT.md](PROJECT.md), [ENGINEERING.md](ENGINEERING.md), [HANDOFF.md](HANDOFF.md), and [INDEX.md](INDEX.md).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`). `npm.cmd run build` collided with an active `next dev` process sharing `.next/`, so `build` and `review-story.mjs` are marked `NEEDS RECHECK`.
+- **Git:** Committed `../app/` as `26bca12` (`Refine cover, map, portraits, scroll smoothness, and ending`) and committed `./` on `master` per user request.
+
+## 2026-12-16 — Move first portrait after gem and append lol to sky line
+
+- **Why:** User requested adding `lol` after `delhi pollution` in the sky line and placing her first portrait immediately after the `gem` scene.
+- **Changed:** Updated `sky` caption and reordered `portrait` right after `gem` in `../app/config/story.config.ts`; updated chapter 2 order in [PROJECT.md](PROJECT.md).
+- **Verified:** `npm run build` (`Route /` `26.2 kB`, `First Load JS` `129 kB`), `npm run lint`, `npm run typecheck`, and `node scripts/review-story.mjs current` passed across all 24 scenes at `390×844` and `1280×800`; inspected `1280-03-sky.png`, `1280-04-gem.png`, and `1280-05-portrait.png`.
+- **Git:** Committed `../app/` as `26bca12` (`Refine cover, map, portraits, scroll smoothness, and ending`) and committed `./` on `master` per user request.
+
+## 2026-12-16 — Cover, map, image sizing, scroll smoothness, and sky polish
+
+- **Why:** User requested removing sub-captions (`"signature dish (recipe credit: you)"`), removing visible OSM credit beneath the map, stripping the cover to only `"For Akanksha"`, combining the map and first-date scene with `dd/mm/yyyy` dates and without the date rule or large `Socials, CyberHub` title, placing `portrait` before `gem`, removing rounded photo corners, enlarging photos, fixing scroll stutter, and updating the sky line text and font to the readable serif story style.
+- **Changed:** Updated `../app/config/story.config.ts`, `../app/config/settings.ts`, `../app/components/Story.tsx`, `../app/components/scenes/SceneContent.tsx`, `../app/components/Story.module.css`, `../app/components/illustrations/Illustrations.module.css`, `../app/app/globals.css`, `../app/styles/tokens.css`, `../app/hooks/useScenes.ts`, and `../app/hooks/useScrollProgress.ts` (removed scroll-snap fighting, replaced mid-scroll `data-active` opacity jumps with one-way `data-revealed`, removed per-frame `setProgress` React re-renders, memoized `SceneContent`, replaced duplicate blurred ambient `<Image>` with lightweight `box-shadow`, set `--photo-radius: 0px`, widened photo/sky measures, switched `<Image>` loading to `eager`, and updated cover/map/sky layout and copy). Updated [PROJECT.md](PROJECT.md), [ENGINEERING.md](ENGINEERING.md), [ASSETS.md](ASSETS.md), [HANDOFF.md](HANDOFF.md), and [INDEX.md](INDEX.md).
+- **Verified:** `npm run lint`, `npm run typecheck`, `npm run photos`, `npm run build` (`Route /` `26.2 kB`, `First Load JS` `129 kB`), and `node scripts/review-story.mjs current` against localhost `out/` passed with 0 errors across all 24 scenes at `390×844` and `1280×800`; inspected rendered PNGs in `../outputs/review/current/`.
+- **Git:** Both `../app/` and `./` changes left uncommitted for user review per [MAINTENANCE.md](MAINTENANCE.md).
+
+## 2026-12-16 — Reconcile context against full app source audit
+
+- **Why:** User requested reading `../app/` thoroughly and updating `context/` to match current implementation and verification state.
+- **Changed:** Expanded architectural, hook, styling, config, and scene-table documentation in [PROJECT.md](PROJECT.md); updated package versions, Git state, script behavior, and verification currency (`NEEDS RECHECK` for `01:55` edits postdating `app/out/`, incomplete `outputs/review/polish/`, and `lighthouse-final.json`) in [ENGINEERING.md](ENGINEERING.md); updated exact asset sizes, `optimize-photos.mjs` behavior, and integrated SVG viewBox in [ASSETS.md](ASSETS.md); added build/review recheck item in [HANDOFF.md](HANDOFF.md); updated status summary in [INDEX.md](INDEX.md).
+- **Verified:** Read all source, config, style, hook, component, and script files in `../app/`, checked `package-lock.json` exact versions, inspected `app/public/assets/`, `app/photos-source/`, `outputs/lighthouse-final.json`, and `outputs/review/` file counts and mtimes.
+- **Git:** Context updates committed on `master` per user instruction (initially left unstaged per [MAINTENANCE.md](MAINTENANCE.md)).
+
+## 2026-12-16 — Initial Git commits for app and context
+
+- **Why:** The user requested committing both `app/` and `context/` and supplied local Git author details (`prakhar <prakharyologupta@gmail.com>`).
+- **Changed:** Configured local `user.name` and `user.email` in both repositories, created the initial commit in `../app/` (`ee0fd86`, 45 files), updated repository status in [ENGINEERING.md](ENGINEERING.md), and prepared the initial commit in `./`.
+- **Verified:** `git status` and `git log -1 --oneline` confirm clean working trees and commits on `master` in both `../app/` and `./`.
+- **Git:** Local commits created on `master` in `../app/` and `./`; no remotes configured or pushed.
+
+## 2026-12-16 — Initialize Git repositories for app and context
+
+- **Why:** The user requested initializing repositories for both `app/` and `context/`.
+- **Changed:** Ran `git init` in `../app/` and `./`; updated repository status in [ENGINEERING.md](ENGINEERING.md).
+- **Verified:** `git status` in both `../app/` and `./` reported initialized repositories on branch `master` with no commits yet (`../app/.gitignore` excludes `node_modules/`, `.next/`, `out/`, `photos-source/`, and `*.tsbuildinfo`).
+- **Git:** Initialized `../app/.git/` and `./.git/`; left files unstaged and uncommitted (no `user.name` or `user.email` configured, and [MAINTENANCE.md](MAINTENANCE.md) forbids auto-staging/committing context updates).
+
+## 2026-12-16 — Editor access to external context
+
+- **Why:** The user requested access to the context from all IDEs.
+- **Changed:** Added `../Storyboard.code-workspace` with the common parent as its relative root; expanded [INTEGRATIONS.md](INTEGRATIONS.md) with editor access procedures and VS Code Copilot discovery; clarified the direct `app/` limitation in [HANDOFF.md](HANDOFF.md).
+- **Verified:** Workspace JSON parsed; its root resolved to the parent containing `app/`, `context/`, and `AGENTS.md`; context links and application contents were checked. No IDE or fresh agent session was launched, so product-specific loading remains untested.
+- **Git:** No mutating Git operation.
+
+## 2026-12-16 — Initial context system
+
+- **Why:** The user requested persistent, maintained context for a dedicated storyboard or scrapbook.
+- **Changed:** Added the workspace `../AGENTS.md` router and the canonical context documents in `./`. Did not change `../app/` or the pre-existing empty `../AGENTS.md.txt`.
+- **Verified:** Initial directory inventory showed empty `app/` and `context/`; setup validation checked document paths, adapter placement, and the unchanged application directory. No application commands were run.
+- **Git:** A read-only `git status` at the workspace root found no repository. No mutating Git operations were performed.
+
+## 2026-12-16 — Cinematic birthday story rebuild
+
+- Rebuilt the cover, scene compositions, typography, quiet chapter, controls and ending from the new supplied brief. Preserved the words and order. Replaced old game/TV graphics with text and the supplied film still. Source: app/components/Story.tsx, components/scenes/SceneContent.tsx, config/story.config.ts, styles/tokens.css. Verified all 27 scenes at both screenshot sizes twice.
+- Drew the racket/shuttle, wheelchair, cake, pasta, dessert, trophy, pin and speaker. Added scene-driven draw-on, reduced-motion support, stamp settle, candle and wheel motion. Refined the three hero drawings after first-pass visual inspection. Source: app/components/illustrations/.
+- Added the configured React Bits registry and project MCP definition. CLI browsed, inspected and installed Silk, BlurText and CountUp when MCP was unavailable. Adapted and credited all three in app/components/ui/ and CREDITS.md. Added development-only Playwright and Lighthouse. README documents editing, media, registry and export.
+- Added the supplied black sky and cropped, colour-graded film still. Mapped explicit photo IDs/focal points and isolated the couple portrait. Photo prebuild verifies stripped metadata. Compared supplied media, both screenshot passes and alternate 3:4 crops. Source: app/scripts/optimize-photos.mjs, config/assets.config.ts and app/page.tsx in the application.
+- Repaired sound control state and labels, cancellation and visibility handling. Gesture-delayed source assignment and on-demand CountUp loading improved mobile Lighthouse from 74/100 performance to 100/100; accessibility 100 in the final run. Verified both directions through silence, mute/resume, decoding failure and simulated visibility changes in Chromium.
+- Kept native scroll, disabled snapping for tall scenes, removed controls at the ending, and associated confetti cleanup with its scene. Checked one-shot return visits, reduced motion, six viewport widths, no third-party requests, no browser storage, and cover reset. Compiled route returned the expected manifest with all optional assets missing.
+- Final production build, lint and strict typecheck passed. Evidence: outputs/review/pass-1/, outputs/review/pass-2/, outputs/review/alternate-photo-crops.jpg and outputs/lighthouse-final.json. Local preview on 127.0.0.1:4183. No remote deployment.
