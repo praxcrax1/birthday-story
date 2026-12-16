@@ -35,7 +35,7 @@ export const STORY: readonly SceneConfig[] = [
   ], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "gem", chapter: 2, kind: "text", text: [
     "As I got to know you better, I could tell you’re a gem of a person.",
-    "You’re smart, caring, and funny (more than me), and honestly, hot."
+    "You’re smart, caring, mature and funny (more than me lol), and honestly, hot."
   ], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "portrait", chapter: 2, kind: "photo", on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "choices", chapter: 2, kind: "text", text: [

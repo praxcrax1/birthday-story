@@ -2,6 +2,12 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-16 — Update `gem` scene copy in `story.config.ts`
+
+- **Why:** Refine compliment phrasing per user request.
+- **Changed:** Updated the second line of scene `gem` in `../app/config/story.config.ts` from `"You’re smart, caring, and funny (more than me), and honestly, hot."` to `"You’re smart, caring, mature and funny (more than me lol), and honestly, hot."`.
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` in `../app/` (`exit 0`).
+
 ## 2026-12-16 — Consolidate workspace into root Git repo and push to GitHub (`main`)
 
 - **Why:** Push `app/`, `context/`, `AGENTS.md`, and `Storyboard.code-workspace` together into `https://github.com/praxcrax1/birthday-story.git` (`main`).
