@@ -7,7 +7,7 @@ Reconciled 2026-12-16. Keep private original media out of context. These paths d
 | Source | Gitignored `app/photos-source/` | Tracked `app/public/assets/` | Placement |
 | --- | --- | --- | --- |
 | User upload (`media_1797376037345_1de57a6a.jpg`) | `cyber-hub-social.jpg` | `photos/cyber-hub-social.jpg` (`1024×682`) | First-date booth photo (`table`, `table-photo`, 1:1 crop, `focal: "100% 60%"`), chapter 1 |
-| User upload (`media_1797376176930_da13c08a.jpg`) | `photo-01.jpg` | `photos/photo-01.jpg` (`876×1024`) | First solo photo (`her-1`, `memory`, `focal: "50% 60%"`, caption `"(proof you’re hot)"`), chapter 2 |
+| User upload (`media_1797533052548_70607858.jpg`) | `photo-01.jpg` | `photos/photo-01.jpg` (`720×1280`) | First solo photo (`her-1`, `memory`, `focal: "50% 48%"`, caption `"(proof you’re hot)"`), chapter 2 |
 | IMG_0907.PNG | `photo-02.png` (242,099 B) | `photos/photo-02.jpg` (`1206×1574`) | Beach portrait (`her-2`, `birthday`), chapter 4 ending |
 | User upload (`media_1797370470377_3783480d.jpg`) | `apology-photo.jpg` (196,509 B) | `photos/apology-photo.jpg` (`768×1024`) | Couple photo (`us-1`, `apology`), chapter 3 |
 | Earrings.mp3 | Not in `photos-source/` | `audio/earrings.mp3` (3,638,262 B) | Gesture-started looping soundtrack |
@@ -20,7 +20,7 @@ Reconciled 2026-12-16. Keep private original media out of context. These paths d
 | `rom-com-still.jpg` (828,226 B, from sender's slide) | `stills/rom-com-still.jpg` (206,603 B) | `tv` (`film`) scene, focal `50% 46%` |
 | User upload (`media_1797411114606_708a6838.webp` -> `rom-com-still-2.webp`) | `stills/rom-com-still-2.jpg` (`1024×716`) | `tv-2` (`film`) scene, focal `50% 35%` |
 
-[assets.config.ts](../app/config/assets.config.ts) maps `table` (`focal: "100% 60%"`), `her-1` (`focal: "50% 60%"`, `caption: "(proof you’re hot)"`), `her-2` (`focal: "49% 66%"`), and `us-1` (`focal: "50% 62%"`) to `table`, `memory`, `birthday`, and `apology`, plus `stillFocal: "50% 46%"` and `still2Focal: "50% 35%"`. [app/page.tsx](../app/app/page.tsx) checks asset existence at build time (`still2` added alongside `still`). Missing `memory` removes the `photo` scene in [Story.tsx](../app/components/Story.tsx); missing `birthday` leaves the ending text; missing `apology` keeps the gratitude line (`DEV_PLACEHOLDERS` shows dashed boxes only when `true`). Note: `photos-source/` is excluded by `.gitignore`, while `public/assets/` is tracked in `app` Git (`ee0fd86`).
+[assets.config.ts](../app/config/assets.config.ts) maps `table` (`focal: "100% 60%"`), `her-1` (`focal: "50% 48%"`, `caption: "(proof you’re hot)"`), `her-2` (`focal: "49% 66%"`), and `us-1` (`focal: "50% 62%"`) to `table`, `memory`, `birthday`, and `apology`, plus `stillFocal: "50% 46%"` and `still2Focal: "50% 35%"`. [app/page.tsx](../app/app/page.tsx) checks asset existence at build time (`still2` added alongside `still`). Missing `memory` removes the `photo` scene in [Story.tsx](../app/components/Story.tsx); missing `birthday` leaves the ending text; missing `apology` keeps the gratitude line (`DEV_PLACEHOLDERS` shows dashed boxes only when `true`). Note: `photos-source/` is excluded by `.gitignore`, while `public/assets/` is tracked in `app` Git (`ee0fd86`).
 
 ## Map variants
 

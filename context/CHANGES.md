@@ -2,6 +2,12 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-18 — Replace `photo-01` portrait on `"portrait"` (`(proof you’re hot)`) scene
+
+- **Why:** User uploaded a new portrait (`media_1797533052548_70607858.jpg`) for the `portrait` (`(proof you’re hot)`) scene.
+- **Changed:** Copied into gitignored `../app/photos-source/photo-01.jpg`, regenerated metadata-stripped `../app/public/assets/photos/photo-01.jpg` (`720 × 1280`) via `npm.cmd run photos`, updated `her-1` `alt` and `focal` (`"50% 48%"`) in `../app/config/assets.config.ts`, and synced [ASSETS.md](ASSETS.md).
+- **Verified:** `npm.cmd run photos`, `npm.cmd run lint`, and `npm.cmd run typecheck` passed (`exit 0`); inspected processed `photo-01.jpg` visually (no `next build` run per workflow rule).
+
 ## 2026-12-18 — Burgundy hollow-heart favicon, Apple icon, and iPhone Now Playing artwork
 
 - **Why:** Replace the flat dark + red-dot tab icon with the deep burgundy gradient + single hollow heart matching the backdrop particles, and supply matching cover artwork for iPhone Lock Screen / Control Center (`MediaSession`).
