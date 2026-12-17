@@ -144,7 +144,21 @@
   background: rgba(237, 228, 211, .03);
   backdrop-filter: blur(8px);
   color: var(--cream);
-  transition: color 250ms ease, border-color 250ms ease, background-color 250ms ease;
+  transition: opacity 220ms ease, color 250ms ease, border-color 250ms ease, background-color 250ms ease;
+}
+
+.soundToggle[data-ending-hidden="true"] {
+  opacity: 0;
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.soundToggle[data-ending-hidden="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
 }
 
 @media (max-width: 599px) {

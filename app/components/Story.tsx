@@ -18,7 +18,7 @@ import styles from "./Story.module.css";
 const Grainient = dynamic(() => import("./ui/Grainient"), { ssr: false });
 const Particles = dynamic(() => import("./ui/Particles"), { ssr: false });
 const GRAINIENT_COLORS = ["#080506", "#12070a", "#2c0b15", "#19080d", "#090506"];
-const PARTICLE_COLORS = ["#ffffff", "#d8e4ff", "#fff1d6"];
+const PARTICLE_COLORS = ["#fff5f7", "#f6c1cf", "#fff1d6"];
 const PARTICLE_STYLE = { position: "absolute", inset: 0, pointerEvents: "none" } as const;
 
 export function Story({ manifest }: { manifest: AssetManifest }) {
@@ -43,12 +43,14 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
         : CONFIG.AUDIO_COVER_FADE_MS;
   const audioFade = useMemo(() => ({ target: audioTarget, ms: audioFadeMs }), [audioTarget, audioFadeMs]);
   const audio = useAudio(manifest.audio, audioFade);
-  const { soundOn, unlock } = audio;
+  const { soundOn, toggle, unlock } = audio;
   const fired = useRef(new Set<string>());
   const [gated, setGated] = useState(true);
   const [nudge, setNudge] = useState(false);
   const nudgeTimerRef = useRef(0);
   const [showHint, setShowHint] = useState(false);
+  const [endingSoundVisible, setEndingSoundVisible] = useState(false);
+  const soundHiddenOnEnding = ending && !endingSoundVisible;
 
   const begin = useCallback((event?: SyntheticEvent) => {
     if ((event?.target as Element | undefined)?.closest?.("[data-sound-toggle]")) return;
@@ -118,7 +120,7 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
       window.clearTimeout(hideTimer);
     };
   }, [audio.available, audio.locked, leftCover, quiet]);
-  const hintVisible = showHint && !gated && audio.locked && !quiet && audio.available;
+  const hintVisible = showHint && !gated && audio.locked && !quiet && audio.available && !soundHiddenOnEnding;
   const [burst, setBurst] = useState<{
     scene: string;
     count: number;
@@ -126,6 +128,19 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
     origin?: { x: number; y: number };
   } | null>(null);
   const finishBurst = useCallback(() => setBurst(null), []);
+  const handleSoundButtonClick = useCallback(() => {
+    if (ending && !endingSoundVisible) {
+      setEndingSoundVisible(true);
+      return;
+    }
+    toggle();
+  }, [ending, endingSoundVisible, toggle]);
+
+  const handleDeckScroll = useCallback(() => {
+    if (!ending && endingSoundVisible) {
+      setEndingSoundVisible(false);
+    }
+  }, [ending, endingSoundVisible]);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -183,16 +198,17 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
           />
           <Particles
             particleColors={PARTICLE_COLORS}
-            particleCount={420}
+            particleCount={200}
             particleSpread={10}
             speed={0.1}
-            particleBaseSize={120}
-            glow={0.9}
-            twinkle={0.7}
+            particleBaseSize={240}
+            glow={0.5}
+            twinkle={0.45}
+            opacity={0.78}
             moveParticlesOnHover
             hoverEffect="parallax"
             clickBurst={false}
-            shape="sparkle"
+            shape="heart"
             intro={false}
             pixelRatio={1}
             paused={flatBackdrop || ending}
@@ -209,11 +225,12 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
         size="icon"
         data-sound-toggle="true"
         data-theme={ending ? "light-photo" : undefined}
+        data-ending-hidden={soundHiddenOnEnding ? "true" : undefined}
         data-hint={hintVisible ? "true" : undefined}
         className={styles.soundToggle}
-        onClick={audio.toggle}
-        aria-label="Sound"
-        aria-pressed={soundOn}
+        onClick={handleSoundButtonClick}
+        aria-label={soundHiddenOnEnding ? "Show sound control" : "Sound"}
+        aria-pressed={soundHiddenOnEnding ? undefined : soundOn}
       >
         <SoundIcon enabled={soundOn} />
       </Button>
@@ -222,7 +239,7 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
       </span>
     </>}
     <Progress index={activeIndex} total={scenes.length} theme={progressTheme} />
-    <main ref={deckRef} tabIndex={0} className={styles.deck} data-gated={gated}>
+    <main ref={deckRef} tabIndex={0} className={styles.deck} data-gated={gated} onScroll={handleDeckScroll}>
       {scenes.map((scene, index) => (
         <section
           key={scene.id}
@@ -235,7 +252,13 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
           data-theme={scene.kind === "ending" ? "light-photo" : undefined}
           data-active={visibleIndex === index ? "true" : "false"}
           data-seen={seenIds.has(scene.id) ? "true" : "false"}
-          onClick={scene.kind === "cover" && gated ? begin : undefined}
+          onClick={
+            scene.kind === "cover" && gated
+              ? begin
+              : scene.kind === "ending" && endingSoundVisible
+                ? () => setEndingSoundVisible(false)
+                : undefined
+          }
         >
           <SceneContent
             scene={scene}

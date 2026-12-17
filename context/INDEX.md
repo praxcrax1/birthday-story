@@ -14,4 +14,4 @@ Canonical entry point, updated 2026-12-16 for the unified root repository (`main
 | Context maintenance | [MAINTENANCE.md](MAINTENANCE.md) |
 | IDE/agent access | [INTEGRATIONS.md](INTEGRATIONS.md) |
 
-Read the smallest relevant route, inspect current source, and check HANDOFF when resuming. User instructions establish requirements; source establishes implementation; successful execution establishes verified checks. Do not confuse configured behavior with tested behavior. Mark uncertain claims UNVERIFIED or NEEDS RECHECK, with source and date. Follow MAINTENANCE for every completed change.
+Read the smallest relevant route, inspect current source, and check HANDOFF when resuming. User instructions establish requirements; source establishes implementation; successful execution establishes verified checks. Do not confuse configured behavior with tested behavior. Mark uncertain claims UNVERIFIED or NEEDS RECHECK, with source and date. **Workflow rule (EXPLICIT, 2026-12-17):** Do NOT run `next build` after every change — wait for user dev-server verification and explicit confirmation before building. Follow MAINTENANCE for every completed change.

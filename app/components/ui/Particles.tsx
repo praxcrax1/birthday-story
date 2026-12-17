@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react';
 
-export type ParticlesShape = 'circle' | 'square' | 'ring' | 'sparkle';
+export type ParticlesShape = 'circle' | 'square' | 'ring' | 'sparkle' | 'heart';
 export type ParticlesHoverEffect = 'parallax' | 'repel' | 'attract';
 export type ParticlesDrift = 'none' | 'up' | 'down' | 'forward';
 
@@ -74,7 +74,7 @@ type Burst = { x: number; y: number; age: number };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };
 
-const SHAPES: Record<string, number> = { circle: 0, square: 1, ring: 2, sparkle: 3 };
+const SHAPES: Record<string, number> = { circle: 0, square: 1, ring: 2, sparkle: 3, heart: 4 };
 const EFFECTS: Record<string, number> = { parallax: 0, repel: 1, attract: 2 };
 const DRIFTS: Record<string, number> = { none: 0, up: 1, down: 2, forward: 3 };
 const MAX_COUNT = 20000;
@@ -191,7 +191,7 @@ void main() {
   float coverage = min(1.0, device * device);
   float blur = uBlur * max(uFocus - dist, 0.0) / max(dist, 1.0);
   float halo = uGlow > 0.0 ? radius * 2.5 + 2.0 : 0.0;
-  float extent = radius * (uShape == 3 ? 1.6 : 1.0) + blur + halo + 1.5;
+  float extent = radius * (uShape == 3 ? 1.6 : uShape == 4 ? 1.15 : 1.0) + blur + halo + 1.5;
 
   float twinkle = 1.0 - uTwinkle * 0.6 * (0.5 + 0.5 * sin(uTime * (6.0 + aRandom.y * 14.0) + aRandom.w * 40.0));
   float far = smoothstep(${FAR.toFixed(1)}, ${(FAR * 0.9).toFixed(1)}, ahead);
@@ -232,10 +232,23 @@ float ray(vec2 q, float aa) {
   return (1.0 - smoothstep(width - aa, width + aa, q.y)) * step(q.x, 1.0);
 }
 
+float dot2(vec2 v) {
+  return dot(v, v);
+}
+
+float sdHeart(vec2 p) {
+  p.x = abs(p.x);
+  if (p.y + p.x > 1.0) {
+    return sqrt(dot2(p - vec2(0.25, 0.75))) - 0.35355339;
+  }
+  return sqrt(min(dot2(p - vec2(0.0, 1.0)), dot2(p - 0.5 * max(p.x + p.y, 0.0)))) * sign(p.x - p.y);
+}
+
 void main() {
   float soft = vBlur + 0.7 / uRatio + vRadius * uSoft;
   float d = length(vLocal);
   float shape;
+  float haloDist = d;
   if (uShape == 1) {
     float box = max(abs(vLocal.x), abs(vLocal.y));
     shape = 1.0 - smoothstep(vRadius * 0.86 - soft, vRadius * 0.86 + soft, box);
@@ -247,10 +260,17 @@ void main() {
     vec2 q = abs(vLocal) / max(reach, 0.0001);
     float aa = soft / max(reach, 0.0001);
     shape = max(max(ray(q, aa), ray(q.yx, aa)), 1.0 - smoothstep(vRadius * 0.32 - soft, vRadius * 0.32 + soft, d));
+  } else if (uShape == 4) {
+    float hs = max(vRadius * 1.48, 0.0001);
+    vec2 hp = vec2(vLocal.x, vLocal.y + hs * 0.55) / hs;
+    float hd = abs(sdHeart(hp) * hs);
+    float edge = max(vRadius * 0.14, 0.6 / uRatio);
+    shape = 1.0 - smoothstep(edge - soft, edge + soft, hd);
+    haloDist = max(hd - edge, 0.0) * 1.4 + edge * 0.5;
   } else {
     shape = 1.0 - smoothstep(vRadius - soft, vRadius + soft, d);
   }
-  float halo = vHalo > 0.0 ? exp(-d / (vHalo * 0.35)) * uGlow * 0.4 : 0.0;
+  float halo = vHalo > 0.0 ? exp(-haloDist / (vHalo * 0.3)) * uGlow * 0.4 : 0.0;
   float alpha = clamp(shape + halo * (1.0 - shape), 0.0, 1.0) * vAlpha * uOpacity * (1.0 - uSoft);
   if (alpha < 0.002) discard;
   vec2 uv = vLocal / max(vRadius * 2.0, 0.0001) + 0.5;

@@ -2,6 +2,30 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-17 — Hide ending sound toggle until top-right area is tapped
+
+- **Why:** Keep the final beach/sky screen completely unobstructed by default while still letting the user tap the top-right corner to reveal the mute/unmute toggle.
+- **Changed:** Updated `../app/components/Story.tsx` (`endingSoundVisible`, `soundHiddenOnEnding`, `handleSoundButtonClick`, `handleDeckScroll`, outside-tap dismiss on `#ending`) and `../app/components/Story.module.css` (`.soundToggle[data-ending-hidden="true"]` transparent/no-blur state + `::before` `14px` expanded hotspot) so on the `ending` scene the sound button stays invisible until tapped in that area, reveals on the first tap without muting, toggles audio on subsequent tap, and hides again if scrolled away or tapped elsewhere.
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`); no `next build` run per workflow rule.
+
+## 2026-12-17 — Record build-deferral workflow rule in context
+
+- **Why:** User instructed not to run `next build` after every change so dev-server testing comes first.
+- **Changed:** Recorded the explicit workflow rule in [INDEX.md](INDEX.md) and [ENGINEERING.md](ENGINEERING.md), and synced the hollow heart particle settings in [PROJECT.md](PROJECT.md).
+- **Verified:** Documentation edits checked against current `../app/components/ui/Particles.tsx` and `../app/components/Story.tsx` (no `next build` run).
+
+## 2026-12-17 — Switch backdrop particles from sparkles to hollow heart rings
+
+- **Why:** User requested ring-shaped (hollow outline) hearts instead of star sparkles.
+- **Changed:** Added `sdHeart` SDF and `'heart'` (`uShape == 4`) hollow ring rendering (`abs(sdHeart(hp) * hs)` outline with contour-hugging halo and `1.15` quad extent) in `../app/components/ui/Particles.tsx`, and configured `shape="heart"`, `particleCount={200}`, `particleBaseSize={240}`, `glow={0.5}`, `twinkle={0.45}`, `opacity={0.78}`, `PARTICLE_COLORS = ["#fff5f7", "#f6c1cf", "#fff1d6"]` in `../app/components/Story.tsx`.
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` ran clean before `next build` (which hit the shared-`.next` lock while dev server was active; build skipped per user request until dev review finishes).
+
+## 2026-12-17 — Switch backdrop particles from sparkles to hollow heart rings
+
+- **Why:** User requested ring-shaped (hollow outline) hearts instead of star sparkles.
+- **Changed:** Added `sdHeart` SDF and `'heart'` (`uShape == 4`) hollow ring rendering (`abs(sdHeart(hp) * hs)` outline with contour-hugging halo and `1.15` quad extent) in `../app/components/ui/Particles.tsx`, and configured `shape="heart"`, `particleCount={200}`, `particleBaseSize={240}`, `glow={0.5}`, `twinkle={0.45}`, `opacity={0.78}`, `PARTICLE_COLORS = ["#fff5f7", "#f6c1cf", "#fff1d6"]` in `../app/components/Story.tsx`.
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` ran clean before `next build` (which hit the shared-`.next` lock while dev server was active; build skipped per user request until dev review finishes).
+
 ## 2026-12-16 — Update `gem` scene copy in `story.config.ts`
 
 - **Why:** Refine compliment phrasing per user request.
