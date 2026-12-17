@@ -1,6 +1,5 @@
 export const CONFIG = {
   DEV_PLACEHOLDERS: false,
-  ILLUSTRATIONS: "full" as "full" | "minimal" | "none",
   OBSERVER_ROOT_MARGIN: "-30% 0px -30% 0px",
   REVEAL_ROOT_MARGIN: "0px 0px -10% 0px",
   AUDIO_DEBOUNCE_MS: 250,

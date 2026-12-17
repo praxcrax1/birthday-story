@@ -1,16 +1,11 @@
 import { memo, type CSSProperties, type MouseEvent } from "react";
 import Image from "next/image";
 import { ScrollCue } from "@/components/ScrollCue";
-import { Illustration } from "@/components/illustrations/Illustrations";
+import SceneArt from "@/components/SceneArt";
 import { ASSETS, type AssetManifest } from "@/config/assets.config";
 import { CONFIG } from "@/config/settings";
 import type { SceneConfig } from "@/config/story.config";
 import styles from "../Story.module.css";
-
-function Art({ name }: { name: Parameters<typeof Illustration>[0]["name"] }) {
-  if (CONFIG.ILLUSTRATIONS === "none" || (CONFIG.ILLUSTRATIONS === "minimal" && !["badminton", "wheelchair", "cake"].includes(name))) return null;
-  return <div className={styles.artWrap}><Illustration name={name} /></div>;
-}
 
 function MediaPhoto({ src, alt, focal, caption, hero = false, square = false }: {
   src: string; alt: string; focal: string; caption?: string; hero?: boolean; square?: boolean;
@@ -79,7 +74,7 @@ export const SceneContent = memo(function SceneContent({ scene, manifest, cueDis
 
     case "achievement":
       return <>
-        <Art name="trophy" />
+        <SceneArt scene="trophy" />
         <p className={styles.tQuiet}>{lines[0]}</p>
         <h2 className={styles.tDisplay}>{lines[1]}</h2>
       </>;
@@ -103,8 +98,8 @@ export const SceneContent = memo(function SceneContent({ scene, manifest, cueDis
         : "Kat and Patrick facing each other in 10 Things I Hate About You";
       const filmFocal = scene.still === "still2" ? ASSETS.still2Focal : ASSETS.stillFocal;
       return <>
-        {scene.art && <Art name={scene.art} />}
-        {scene.on?.wheelchair && <Art name="wheelchair" />}
+        {scene.art && <SceneArt scene={scene.art} />}
+        {scene.on?.wheelchair && <SceneArt scene="wheelchair" />}
         {scene.kind === "film" && (filmSrc ? (
           <MediaPhoto src={filmSrc} alt={filmAlt} focal={filmFocal} />
         ) : <Placeholder label="Film still" />)}

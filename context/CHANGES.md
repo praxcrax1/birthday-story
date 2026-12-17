@@ -2,6 +2,17 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-17 — Replace inline scene SVGs with ember-ink `SceneArt` component
+
+- **Why:** Upgrade the 5 illustration scenes (`badminton`, `pasta`, `dessert`, `trophy`, `wheelchair`) with warmer ember-ink variable-weight SVG art, gold `#D4B483` hairlines, fixed trophy handles, and `0.6`-threshold self-drawing animations matching the editorial typography and heart backdrop.
+- **Changed:**
+  - Added `../app/components/SceneArt.tsx` (TypeScript + `"use client"`, `useId()` for `badminton` `clipPath`, `IntersectionObserver` at `0.6`, default `size={152}`) and `../app/components/SceneArt.css` (`.sa` scoped styles, `-8px` left margin, `prefers-reduced-motion` support).
+  - Extracted `SoundIcon` to `../app/components/SoundIcon.tsx` and updated `../app/components/Story.tsx`.
+  - Updated `../app/components/scenes/SceneContent.tsx` to render `<SceneArt scene="..." />` directly for `badminton`, `pasta`, `dessert`, `trophy`, and `wheelchair`.
+  - Removed old `../app/components/illustrations/Illustrations.tsx` + `Illustrations.module.css`, unused `data-seen`/`seenIds` draw-on state in `../app/hooks/useScenes.ts` and `Story.tsx`, `CONFIG.ILLUSTRATIONS` in `../app/config/settings.ts`, and unused `--ill-*` tokens in `../app/styles/tokens.css`.
+  - Synced [PROJECT.md](PROJECT.md).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`); live `http://localhost:3000` Playwright check (`SCENEART_VERIFY_OK`, `exit 0`) at `390×844` confirmed 0 active `.sa.on` drawings before scrolling, scroll-triggered draw-on for all 5 scenes, zero text/toggle overlap, and visible gold `#D4B483` hairlines on visual inspection (no `next build` run per workflow rule).
+
 ## 2026-12-17 — Hide ending sound toggle until top-right area is tapped
 
 - **Why:** Keep the final beach/sky screen completely unobstructed by default while still letting the user tap the top-right corner to reveal the mute/unmute toggle.

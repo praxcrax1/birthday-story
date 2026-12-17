@@ -27,11 +27,6 @@
   --dur-reduced: 300ms;
   --blank-min-h: 115svh;
   --tap: 40px;
-  --ill-stroke: 1.5;
-  --ill-color: var(--cream);
-  --ill-accent: var(--crimson);
-  --ill-draw-dur: 1300ms;
-  --ill-size: 120px;
   --photo-filter: saturate(.9) contrast(1.02);
 }
 @media (prefers-reduced-motion: reduce) {

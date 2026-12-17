@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Confetti } from "@/components/Confetti";
 import { Progress } from "@/components/Progress";
 import { SceneContent } from "@/components/scenes/SceneContent";
-import { SoundIcon } from "@/components/illustrations/Illustrations";
+import { SoundIcon } from "@/components/SoundIcon";
 import type { AssetManifest } from "@/config/assets.config";
 import { CONFIG } from "@/config/settings";
 import { STORY } from "@/config/story.config";
@@ -25,7 +25,7 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
   const deckRef = useRef<HTMLElement>(null);
   const scenes = useMemo(() => STORY.filter(scene => scene.kind !== "photo" || manifest.memory), [manifest.memory]);
   const ids = useMemo(() => scenes.map(scene => scene.id), [scenes]);
-  const { activeIndex, visibleIndex, leftCover, seenIds } = useScenes(ids, deckRef);
+  const { activeIndex, visibleIndex, leftCover } = useScenes(ids, deckRef);
   const active = scenes[activeIndex];
   const quiet = active.chapter === 3;
   const flatBackdrop = quiet && active.kind !== "apology";
@@ -251,7 +251,6 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
           data-kind={scene.kind}
           data-theme={scene.kind === "ending" ? "light-photo" : undefined}
           data-active={visibleIndex === index ? "true" : "false"}
-          data-seen={seenIds.has(scene.id) ? "true" : "false"}
           onClick={
             scene.kind === "cover" && gated
               ? begin

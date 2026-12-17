@@ -1,0 +1,13 @@
+.sa{display:block;overflow:visible;margin:0 0 4px -8px}
+.sa *{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sa .l{stroke:#EDE4D3;stroke-width:1.15}
+.sa .t{stroke:#EDE4D3;stroke-width:2.5}
+.sa .g{stroke:#D4B483;stroke-width:.6}
+.sa .c{stroke:#B0243F;stroke-width:1.6}
+.sa .d{opacity:0;stroke-dasharray:1 2;stroke-dashoffset:1.01}
+.sa .f{stroke:none;opacity:0}
+.sa.on .d{animation:sa-draw 1.1s cubic-bezier(.6,0,.2,1) forwards;animation-delay:calc(var(--i)*.14s)}
+.sa.on .f{animation:sa-fade .9s ease forwards;animation-delay:calc(var(--i)*.14s)}
+@keyframes sa-draw{0%{opacity:0;stroke-dashoffset:1.01}1%{opacity:1}100%{opacity:1;stroke-dashoffset:0}}
+@keyframes sa-fade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sa .d,.sa .f{animation:none!important;opacity:1;stroke-dashoffset:0}}

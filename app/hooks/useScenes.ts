@@ -6,7 +6,6 @@ export function useScenes(ids: readonly string[], deckRef: RefObject<HTMLElement
   const [activeIndex, setActiveIndex] = useState(0);
   const [visibleIndex, setVisibleIndex] = useState<number | null>(0);
   const [leftCover, setLeftCover] = useState(false);
-  const [seenIds, setSeenIds] = useState<ReadonlySet<string>>(() => new Set(ids[0] ? [ids[0]] : []));
 
   useEffect(() => {
     const deckEl = deckRef.current;
@@ -37,12 +36,6 @@ export function useScenes(ids: readonly string[], deckRef: RefObject<HTMLElement
           if (idx >= 0) {
             setVisibleIndex(idx);
             setActiveIndex(idx);
-            setSeenIds((prev) => {
-              if (prev.has(bestId)) return prev;
-              const next = new Set(prev);
-              next.add(bestId);
-              return next;
-            });
           }
         } else {
           if ((ratios.get(ids[0]) ?? 1) < 0.6) setLeftCover(true);
@@ -71,5 +64,5 @@ export function useScenes(ids: readonly string[], deckRef: RefObject<HTMLElement
     };
   }, [deckRef, ids]);
 
-  return { activeIndex, visibleIndex, leftCover, seenIds };
+  return { activeIndex, visibleIndex, leftCover };
 }
