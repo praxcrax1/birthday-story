@@ -2,6 +2,16 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-18 — Burgundy hollow-heart favicon, Apple icon, and iPhone Now Playing artwork
+
+- **Why:** Replace the flat dark + red-dot tab icon with the deep burgundy gradient + single hollow heart matching the backdrop particles, and supply matching cover artwork for iPhone Lock Screen / Control Center (`MediaSession`).
+- **Changed:**
+  - Updated `../app/app/icon.svg` with the deep burgundy gradient (`#080506` → `#2c0b15` glow) and a single hollow `#fff5f7` heart ring (`#f6c1cf` aura).
+  - Generated matching square PNG artwork (`../app/app/apple-icon.png` `180×180`, `../app/public/assets/cover-art-192.png`, `../app/public/assets/cover-art-512.png`).
+  - Wired `navigator.mediaSession.metadata` (`title: "For Akanksha"` + `cover-art-192.png`/`cover-art-512.png`) and synced `play`/`pause` handlers in `../app/hooks/useAudio.ts`.
+  - Synced [PROJECT.md](PROJECT.md) and [ASSETS.md](ASSETS.md).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`), and visually inspected `../app/public/assets/cover-art-512.png` (no `next build` run per workflow rule; physical iPhone Lock Screen / Safari artwork remains manual).
+
 ## 2026-12-17 — Replace inline scene SVGs with ember-ink `SceneArt` component
 
 - **Why:** Upgrade the 5 illustration scenes (`badminton`, `pasta`, `dessert`, `trophy`, `wheelchair`) with warmer ember-ink variable-weight SVG art, gold `#D4B483` hairlines, fixed trophy handles, and `0.6`-threshold self-drawing animations matching the editorial typography and heart backdrop.

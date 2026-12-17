@@ -59,6 +59,22 @@ export function useAudio(src: string | null, fade: AudioFade) {
     setFailed(true);
   }, []);
 
+  const syncMediaSession = useCallback(() => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    try {
+      if (typeof MediaMetadata !== "undefined" && !navigator.mediaSession.metadata) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: "For Akanksha",
+          artwork: [
+            { src: new URL("/assets/cover-art-192.png", window.location.origin).href, sizes: "192x192", type: "image/png" },
+            { src: new URL("/assets/cover-art-512.png", window.location.origin).href, sizes: "512x512", type: "image/png" },
+          ],
+        });
+      }
+      navigator.mediaSession.playbackState = unlocked.current && want.current && !ref.current?.paused ? "playing" : "paused";
+    } catch {}
+  }, []);
+
   // Unlock strictly synchronously inside click/keydown gestures (no awaits before play).
   const unlock = useCallback(() => {
     const a = ref.current;
@@ -84,13 +100,14 @@ export function useAudio(src: string | null, fade: AudioFade) {
         unlocked.current = true;
         setLocked(false);
         ramp(want.current ? fadeRef.current.target : 0, Math.max(fadeRef.current.ms, CONFIG.AUDIO_COVER_FADE_MS));
+        syncMediaSession();
       })
       .catch(() => {
         pending.current = false;
         unlocked.current = false;
         setLocked(true);
       });
-  }, [fail, failed, graph, ramp, src]);
+  }, [fail, failed, graph, ramp, src, syncMediaSession]);
 
   useEffect(() => {
     fadeRef.current = fade;
@@ -141,6 +158,35 @@ export function useAudio(src: string | null, fade: AudioFade) {
     };
   }, [failed, ramp, src, unlock]);
 
+  useEffect(() => {
+    if (!src || failed || typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    try {
+      navigator.mediaSession.setActionHandler("play", () => {
+        if (!unlocked.current) return;
+        want.current = true;
+        setSoundOn(true);
+        void ctx.current?.resume().catch(() => {});
+        void ref.current?.play().catch(() => {});
+        ramp(fadeRef.current.target, 350);
+        syncMediaSession();
+      });
+      navigator.mediaSession.setActionHandler("pause", () => {
+        if (!unlocked.current) return;
+        want.current = false;
+        setSoundOn(false);
+        ramp(0, 350);
+        ref.current?.pause();
+        syncMediaSession();
+      });
+    } catch {}
+    return () => {
+      try {
+        navigator.mediaSession.setActionHandler("play", null);
+        navigator.mediaSession.setActionHandler("pause", null);
+      } catch {}
+    };
+  }, [failed, ramp, src, syncMediaSession]);
+
   useEffect(() => () => {
     source.current?.disconnect();
     gain.current?.disconnect();
@@ -156,8 +202,13 @@ export function useAudio(src: string | null, fade: AudioFade) {
     }
     want.current = !want.current;
     setSoundOn(want.current);
+    if (want.current && ref.current?.paused) {
+      void ctx.current?.resume().catch(() => {});
+      void ref.current.play().catch(() => {});
+    }
     ramp(want.current ? fadeRef.current.target : 0, 350);
-  }, [ramp, unlock]);
+    syncMediaSession();
+  }, [ramp, syncMediaSession, unlock]);
 
   return {
     ref,
