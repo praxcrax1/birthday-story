@@ -2,7 +2,7 @@ export type Photo = { file: string; alt: string; focal: string; caption?: string
 
 export const PHOTOS = {
   "table": { file: "cyber-hub-social.jpg", alt: "Our booth table on the right at Socials, CyberHub", focal: "100% 60%" },
-  "her-1": { file: "photo-01.jpg", alt: "Close-up portrait looking at the camera", focal: "50% 48%", caption: "(proof you’re hot)" },
+  "her-1": { file: "photo-01.jpg", alt: "Portrait in warm red neon light", focal: "50% 60%", caption: "(proof you’re hot)" },
   "her-2": { file: "photo-02.jpg", alt: "Smiling on the beach at dusk", focal: "49% 66%" },
   "us-1": { file: "apology-photo.jpg", alt: "The two of us smiling together beneath evening string lights", focal: "50% 62%" },
 } satisfies Record<string, Photo>;

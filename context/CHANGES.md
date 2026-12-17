@@ -2,6 +2,12 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-18 — Restore original unoptimized red-neon portrait as `photo-01`
+
+- **Why:** User uploaded `media_1797533289882_5579a656.jpg` (`1712 × 2000`, `397,416` bytes, no EXIF/XMP) requesting zero optimization or quality loss on `photo-01`.
+- **Changed:** Copied byte-for-byte directly to `../app/public/assets/photos/photo-01.jpg` (bypassing `optimize-photos.mjs` resize/JPEG recompression), removed stale `../app/photos-source/photo-01.jpg` so local `prebuild` (`npm run photos`) cannot overwrite it, restored `her-1` `alt` (`"Portrait in warm red neon light"`) and `focal` (`"50% 60%"`) in `../app/config/assets.config.ts`, and synced [ASSETS.md](ASSETS.md).
+- **Verified:** Verified exact SHA-256 byte match between uploaded original and `photo-01.jpg` (`True`), and `npm.cmd run lint` + `npm.cmd run typecheck` passed (`exit 0`; no `next build` run per workflow rule).
+
 ## 2026-12-18 — Replace `photo-01` portrait on `"portrait"` (`(proof you’re hot)`) scene
 
 - **Why:** User uploaded a new portrait (`media_1797533052548_70607858.jpg`) for the `portrait` (`(proof you’re hot)`) scene.
