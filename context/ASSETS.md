@@ -8,12 +8,12 @@ Reconciled 2026-12-16. Keep private original media out of context. These paths d
 | --- | --- | --- | --- |
 | User upload (`media_1797376037345_1de57a6a.jpg`) | `cyber-hub-social.jpg` | `photos/cyber-hub-social.jpg` (`1024×682`) | First-date booth photo (`table`, `table-photo`, 1:1 crop, `focal: "100% 60%"`), chapter 1 |
 | User upload (`media_1797533289882_5579a656.jpg`, unoptimized) | Not in `photos-source/` | `photos/photo-01.jpg` (`1712×2000`) | First solo photo (`her-1`, `memory`, `focal: "50% 60%"`, caption `"(proof you’re hot)"`), chapter 2 |
-| IMG_0907.PNG | `photo-02.png` (242,099 B) | `photos/photo-02.jpg` (`1206×1574`) | Beach portrait (`her-2`, `birthday`), chapter 4 ending |
-| User upload (`media_1797370470377_3783480d.jpg`) | `apology-photo.jpg` (196,509 B) | `photos/apology-photo.jpg` (`768×1024`) | Couple photo (`us-1`, `apology`), chapter 3 |
+| IMG_0907.PNG (`photo-02.png`, lossless EXIF strip) | `photo-02.png` (242,099 B) | `photos/photo-02.jpg` (`1206×1574`, `241,817` B) | Beach portrait (`her-2`, `birthday`), chapter 4 ending |
+| User upload (`media_1797370470377_3783480d.jpg`, unoptimized) | `apology-photo.jpg` (196,509 B) | `photos/apology-photo.jpg` (`768×1024`, `196,509` B) | Couple photo (`us-1`, `apology`), chapter 3 |
 | Earrings.mp3 | Not in `photos-source/` | `audio/earrings.mp3` (3,638,262 B) | Gesture-started looping soundtrack |
 | Vector burgundy hollow heart (`app/icon.svg`) | Generated via `sharp` | `cover-art-192.png`, `cover-art-512.png`, `app/apple-icon.png` (`180×180`) | Browser favicon, iOS `apple-touch-icon`, and `MediaSession` Now Playing artwork in `useAudio.ts` |
 
-[optimize-photos.mjs](../app/scripts/optimize-photos.mjs) reads `app/photos-source/` (ignoring `ENOENT` if absent), matches `photo-0[1-6]`, `apology-photo`, or `cyber-hub-social` (`.jpg/.jpeg/.png/.webp/.heic`), `rom-com-still.jpg`, and `rom-com-still-2` (`.jpg/.jpeg/.png/.webp/.heic`), auto-orients with `.rotate()`, fits within `1600×1600` (`withoutEnlargement: true`), crops `rom-com-still.jpg` at `{ left: 45, top: 32, width: 1956, height: 1304 }`, encodes progressive JPEGs (`quality: 86`), and throws if `exif`, `xmp`, `iptc`, or `icc` metadata remains. (`star-sky-3pm` was removed with the star-chart scene.)
+[optimize-photos.mjs](../app/scripts/optimize-photos.mjs) reads `app/photos-source/` (ignoring `ENOENT` if absent), matches `cyber-hub-social` (`.jpg/.jpeg/.png/.webp/.heic`), `rom-com-still.jpg`, and `rom-com-still-2` (`.jpg/.jpeg/.png/.webp/.heic`), auto-orients with `.rotate()`, fits within `1600×1600` (`withoutEnlargement: true`), crops `rom-com-still.jpg` at `{ left: 45, top: 32, width: 1956, height: 1304 }`, encodes progressive JPEGs (`quality: 86`), and throws if `exif`, `xmp`, `iptc`, or `icc` metadata remains. (`photo-01`, `photo-02`, and `apology-photo` are kept unoptimized / pixel-exact in `public/assets/photos/` so `prebuild` never recompresses them; `star-sky-3pm` was removed with the star-chart scene.)
 
 | Additional source in `app/photos-source/` | Tracked `app/public/assets/` | Placement |
 | --- | --- | --- |

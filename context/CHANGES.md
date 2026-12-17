@@ -2,6 +2,15 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-18 — Restore unoptimized pixel-exact `apology-photo` and `photo-02`
+
+- **Why:** User requested the exact original `photo-02` (ending beach photo) and `apology-photo` (couple photo) with zero quality loss.
+- **Changed:**
+  - Copied `../app/photos-source/apology-photo.jpg` byte-for-byte (`196,509` B, `768×1024`, ICC preserved, no EXIF) to `../app/public/assets/photos/apology-photo.jpg`.
+  - Placed `../app/public/assets/photos/photo-02.jpg` (`241,817` B, `1206×1574`, ICC preserved, no EXIF) from `../app/photos-source/photo-02.png` by stripping only the JPEG `APP1`/`APP13` metadata segments with zero DCT/pixel recompression.
+  - Updated `../app/scripts/optimize-photos.mjs` so `photo-0[1-6]` and `apology-photo` are excluded from `quality: 86` re-encoding during `prebuild` (`npm run photos`), and synced [ASSETS.md](ASSETS.md) and [ENGINEERING.md](ENGINEERING.md).
+- **Verified:** Verified `pixelExact: true` (raw SHA-256 pixel match vs originals), inspected both rendered JPEGs visually, and ran `npm.cmd run photos`, `npm.cmd run lint`, and `npm.cmd run typecheck` (`exit 0`; no `next build` run per workflow rule).
+
 ## 2026-12-18 — Restore original unoptimized red-neon portrait as `photo-01`
 
 - **Why:** User uploaded `media_1797533289882_5579a656.jpg` (`1712 × 2000`, `397,416` bytes, no EXIF/XMP) requesting zero optimization or quality loss on `photo-01`.

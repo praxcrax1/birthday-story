@@ -12,7 +12,7 @@ const originals = await fs.readdir(source).catch(error => {
 for (const name of originals) {
   let pipeline = sharp(path.join(source, name)).rotate();
   let file;
-  if (/^(?:photo-0[1-6]|apology-photo|cyber-hub-social)\.(?:jpe?g|png|webp|heic)$/i.test(name)) {
+  if (name === "cyber-hub-social.jpg" || /^cyber-hub-social\.(?:jpeg|png|webp|heic)$/i.test(name)) {
     file = path.join("photos", name.replace(/\.[^.]+$/, ".jpg").toLowerCase());
   } else if (name === "rom-com-still.jpg") {
     // Inspected 2048 × 1365 slide. Inset from all four edges of the exposure.

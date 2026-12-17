@@ -8,7 +8,7 @@
 
 | Command in app | Behavior (`OBSERVED`) | Status |
 | --- | --- | --- |
-| `npm run photos` | Runs [optimize-photos.mjs](../app/scripts/optimize-photos.mjs). Handles missing `photos-source/` gracefully (`ENOENT` -> no-op). Processes `photo-0[1-6]`, `apology-photo`, `cyber-hub-social`, `rom-com-still.jpg`, and `rom-com-still-2`. | **VERIFIED** (`2026-12-16`, processed 6 images) |
+| `npm run photos` | Runs [optimize-photos.mjs](../app/scripts/optimize-photos.mjs). Handles missing `photos-source/` gracefully (`ENOENT` -> no-op). Processes `cyber-hub-social`, `rom-com-still.jpg`, and `rom-com-still-2` while preserving unoptimized pixel-exact `photo-01`, `photo-02`, and `apology-photo`. | **VERIFIED** (`2026-12-18`) |
 | `npm run build` | **Do NOT run after every change (`EXPLICIT, 2026-12-17`)** — let the user inspect changes in `next dev` and only build when explicitly requested. Runs `prebuild` (`npm run photos`) then `next build` static export to `app/out/`. Requires build-time network access for `next/font/google`. Never run while `next dev` is running because both share `.next/`; delete stale `.next/` if incremental build hits missing `.next/types` or `/icon.svg` invariant. | **NEEDS RECHECK** (run `npm.cmd run lint` & `typecheck` passed `2026-12-17`; build skipped until requested) |
 | `npm run lint` | Runs `eslint .` (`next/core-web-vitals`, `next/typescript`, ignoring `.next/**`, `out/**`, `node_modules/**`, `next-env.d.ts`). | **VERIFIED** (`2026-12-16`, exit 0) |
 | `npm run typecheck` | Runs `tsc --noEmit` with `strict: true`. | **VERIFIED** (`2026-12-16`, exit 0) |
