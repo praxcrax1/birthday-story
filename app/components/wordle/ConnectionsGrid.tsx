@@ -11,7 +11,7 @@ export const CONNECTIONS: readonly ConnectionGroup[] = [
   { title: "FIRST DATE", words: ["SOCIAL", "DOLO", "DRINK", "PG"], colorVar: "var(--conn-1)" },
   { title: "LATE NIGHT", words: ["PASTA", "ROADIES", "ROMCOM", "COOKIES"], colorVar: "var(--conn-2)" },
   { title: "GAMES WE PLAY", words: ["WORDLE", "CONNECTIONS", "LINKEDIN", "BADDY"], colorVar: "var(--conn-3)" },
-  { title: "JUST YOU", words: ["SMART", "FUNNY", "KIND", "CARING"], colorVar: "var(--conn-4)" },
+  { title: "JUST YOU", words: ["SMART", "FUNNY", "HOT", "CARING"], colorVar: "var(--conn-4)" },
 ];
 
 export function ConnectionsGrid({ active = false }: { active?: boolean }) {

@@ -1,3 +1,5 @@
+"use client";
+
 import type { CSSProperties } from "react";
 
 type Tone = "correct" | "present" | "absent";
@@ -26,7 +28,7 @@ export function WordTiles({
           <span
             key={i}
             className={`wt-tile ${tones?.[i] ?? tone}`}
-            style={{ animationDelay: `${delay + i * 110}ms` }}
+            style={{ "--wt-d": `${delay + 200 + i * 180}ms` } as CSSProperties}
           >
             {ch}
           </span>

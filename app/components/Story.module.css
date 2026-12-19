@@ -294,27 +294,35 @@
   animation-delay: var(--pop-delay, 0ms);
 }
 
-.tile[data-reveal="1"] {
-  background: transparent;
-  border-color: var(--tbd-border);
-  animation: tile-flip var(--flip) ease-in-out both;
-  animation-delay: calc(var(--i) * var(--flip-stagger) + var(--reveal-offset, 0ms));
-}
-
-.tile[data-pop="1"][data-reveal="1"] {
+.scene[data-active="true"] .tile[data-pop="1"][data-reveal="1"] {
   animation:
     tile-pop var(--pop) ease-out both var(--pop-delay, 0ms),
-    tile-flip var(--flip) ease-in-out both calc(var(--i) * var(--flip-stagger) + var(--reveal-offset, 0ms));
+    tile-flip var(--flip) ease-in-out both calc(var(--i) * var(--flip-stagger) + var(--reveal-offset, 0ms)),
+    tile-idle 3.2s ease-in-out calc(2.2s + var(--i) * 110ms) infinite;
+}
+
+.scene[data-active="true"] .tile[data-reveal="1"] {
+  background: transparent;
+  border-color: var(--tbd-border);
+  animation:
+    tile-flip var(--flip) ease-in-out both calc(var(--i) * var(--flip-stagger) + var(--reveal-offset, 0ms)),
+    tile-idle 3.2s ease-in-out calc(1.8s + var(--i) * 110ms) infinite;
+}
+
+.scene[data-active="true"] .tile[data-reveal="1"][data-bounce="1"] {
+  animation:
+    tile-flip var(--flip) ease-in-out both calc(var(--i) * var(--flip-stagger) + var(--reveal-offset, 0ms)),
+    tile-win-bounce 100ms ease-in-out 3 alternate calc(var(--i) * 80ms + var(--bounce-offset, 0ms)),
+    tile-idle 3.2s ease-in-out calc(2.2s + var(--i) * 110ms) infinite;
 }
 
 .tile[data-bounce="1"] {
   animation: tile-win-bounce 100ms ease-in-out 3 alternate calc(var(--i) * 80ms + var(--bounce-offset, 0ms));
 }
 
-.tile[data-reveal="1"][data-bounce="1"] {
-  animation:
-    tile-flip var(--flip) ease-in-out both calc(var(--i) * var(--flip-stagger) + var(--reveal-offset, 0ms)),
-    tile-win-bounce 100ms ease-in-out 3 alternate calc(var(--i) * 80ms + var(--bounce-offset, 0ms));
+@keyframes tile-idle {
+  0%, 72% { transform: rotateX(0deg); }
+  100%    { transform: rotateX(360deg); }
 }
 
 @keyframes tile-pop {
@@ -504,9 +512,10 @@
 .wordleBoardTile[data-state="present"] { background: var(--present); }
 .wordleBoardTile[data-state="correct"] { background: var(--correct); }
 
-.wordleBoardTile[data-reveal="1"] {
-  animation: mini-reveal 480ms ease both;
-  animation-delay: var(--delay, 0ms);
+.scene[data-active="true"] .wordleBoardTile[data-reveal="1"] {
+  animation:
+    mini-reveal 480ms ease both var(--delay, 0ms),
+    tile-idle 3.2s ease-in-out calc(1.8s + var(--delay, 0ms)) infinite;
 }
 
 @keyframes mini-reveal {

@@ -2,6 +2,42 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-19 — Fix `WordTiles` flip animation using explicit keyframes
+
+- **Why:** `var(--wt-to)` inside `@keyframes` combined with the parent `.wt` `scene-flip-in` prevented the per-tile `rotateX` color-swap flip from reading smoothly like `HI` / `AKANKSHA`.
+- **Changed:** Replaced `var(--wt-to)` indirection with explicit `wt-flip-correct`, `wt-flip-present`, and `wt-flip-absent` keyframes in `../app/app/globals.css`, kept `[data-active="true"] > .wt` upright (`animation: none; opacity: 1; transform: none;`), staggered tiles `200ms + i*180ms` in `../app/components/wordle/WordTiles.tsx`, and delayed `wt-idle` (`3.6s` cycle) until after the initial reveal.
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck` (`exit 0`), and 4-frame Playwright sequence on `#badminton` (`outputs/wt-flip-check/badminton-flip-seq.jpg`) visually confirming `t=100ms` all unfilled → `t=750ms` `BADMI` green / `NTON` unfilled → `t=1400ms` all green. `next build` skipped per workflow rule.
+
+## 2026-12-19 — Match `WordTiles` flip to `HI` / `AKANKSHA` uncolored-to-colored reveal
+
+- **Why:** User asked for keyword tile headers (`SOCIALS`, `BADMINTON`, etc.) to start unfilled with border, then flip into their color (`green`/`yellow`/`gray`) just like `HI` / `AKANKSHA`.
+- **Changed:** Updated `.wt-tile` and `@keyframes wt-flip` in `../app/app/globals.css` to start `background: transparent; border: 2px solid var(--tbd-border)` and swap to `var(--wt-to)` edge-on at `50%` (`rotateX(90deg)`), followed by the `3.2s` `wt-idle` flip loop (with `prefers-reduced-motion` rendering final colors statically).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`; no `next build` run per workflow rule).
+
+## 2026-12-19 — Shorten idle tile flip interval and initial delay
+
+- **Why:** User asked to shorten the wait before the idle flip repeats.
+- **Changed:** Tightened `wt-idle` (`../app/app/globals.css`) and `tile-idle` (`../app/components/Story.module.css`) from a `5.2s` cycle (`82%` rest, `3.2–4.4s` start) to a `3.2s` cycle (`72%` rest, `1.4–2.2s` start).
+- **Verified:** CSS syntax and timing checked; no `next build` run per workflow rule.
+
+## 2026-12-19 — Switch idle tile animation from bounce to full `rotateX` flip
+
+- **Why:** User clarified the idle loop should be the Wordle flip animation rather than a bounce.
+- **Changed:** Replaced `translateY` ripple keyframes with `rotateX(0deg)` → `rotateX(360deg)` (resting flat for `82%` of the `5.2s` cycle, then flipping across the row with `110ms` stagger) in `wt-idle` (`../app/app/globals.css`) and `tile-idle` (`../app/components/Story.module.css`).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`; no `next build` run per workflow rule).
+
+## 2026-12-19 — Replace `KIND` with `HOT` in Connections `"Just you"` group
+
+- **Why:** User requested updating the `"Just you"` Connections category words.
+- **Changed:** Replaced `"KIND"` with `"HOT"` in `../app/components/wordle/PlayableConnections.tsx` and `../app/components/wordle/ConnectionsGrid.tsx`.
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`; no `next build` run per workflow rule).
+
+## 2026-12-19 — Add subtle idle wave animation to all active tiles
+
+- **Why:** Keep Wordle tiles feeling alive when a scene is left idle for a few seconds without disrupting reading or using extra JS timers.
+- **Changed:** Added pure-CSS `wt-idle` / `tile-idle` wave keyframes (`5.2s` cycle, resting flat ~78% then gently lifting `-6px` / `-2px`, staggered per tile, `transform`-only, disabled on inactive scenes and under `prefers-reduced-motion: reduce`) to `.wt-tile` in `../app/app/globals.css` (using `--wt-d` in `../app/components/wordle/WordTiles.tsx`), and to `.tile` (`WordRow`) and `.wordleBoardTile` (`ResultGrid`) in `../app/components/Story.module.css`.
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`; no `next build` run per workflow rule).
+
 ## 2026-12-19 — Replace favicon, Apple icon, and Now Playing art with green `A` Wordle tile
 
 - **Why:** Match the Wordle theme across browser tab icon, iOS home-screen icon, and Lock Screen / `MediaSession` artwork.

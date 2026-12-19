@@ -6,7 +6,7 @@ const GROUPS = [
   { name: "First date", color: "#f9df6d", words: ["SOCIAL", "DOLO", "DRINK", "PG"] },
   { name: "Late night", color: "#a0c35a", words: ["PASTA", "ROADIES", "ROMCOM", "COOKIES"] },
   { name: "Games we play", color: "#b0c4ef", words: ["WORDLE", "CONNECTIONS", "LINKEDIN", "BADDY"] },
-  { name: "Just you", color: "#ba81c5", words: ["SMART", "FUNNY", "KIND", "CARING"] },
+  { name: "Just you", color: "#ba81c5", words: ["SMART", "FUNNY", "HOT", "CARING"] },
 ];
 
 const MAX_MISTAKES = 4;
