@@ -74,6 +74,6 @@ export const STORY: readonly SceneConfig[] = [
   { id: "anyway", chapter: 4, kind: "text", text: ["Anyway...", "You’re turning 23."], on: { audio: CONFIG.AUDIO_RETURN_VOLUME } },
   { id: "achievement", chapter: 4, kind: "achievement", text: ["Achievement unlocked", "UNC STATUS"], on: { audio: CONFIG.AUDIO_RETURN_VOLUME, confetti: "achievement" } },
   { id: "wheelchair", chapter: 4, kind: "wheelchair", text: ["I’d gift you a wheelchair if you were here.", "but yk logistics"], on: { audio: CONFIG.AUDIO_RETURN_VOLUME, wheelchair: true } },
-  { id: "wish", chapter: 4, kind: "text", text: ["Big shout-out to your mom and dad. I’m a big fan of their work.", "I hope you have a blast and a great year ahead."], on: { audio: CONFIG.AUDIO_RETURN_VOLUME, confetti: "final" } },
+  { id: "wish", chapter: 4, kind: "text", text: ["Big shout-out to your mom and dad. I’m a big fan of their work.", "I hope you have a blast and I hope this year takes you everywhere you’ve been wanting to go."], on: { audio: CONFIG.AUDIO_RETURN_VOLUME, confetti: "final" } },
   { id: "ending", chapter: 4, kind: "ending", text: ["Happy birthday, Akanksha.", "Peace out. xoxo"], on: { audio: CONFIG.AUDIO_RETURN_VOLUME } },
 ];

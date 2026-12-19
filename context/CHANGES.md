@@ -2,6 +2,12 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-19 — Update `wish` scene copy with travel wish
+
+- **Why:** Incorporate Akanksha's love of travel into the Chapter 4 `wish` slide leading into the `ending` beach photo without using "wanderlust."
+- **Changed:** Updated the second line of scene `wish` in `../app/config/story.config.ts` from `"I hope you have a blast and a great year ahead."` to `"I hope you have a blast and I hope this year takes you everywhere you’ve been wanting to go."` (typographic apostrophe `’` matching the deck).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed in `../app/` (`exit 0`; no `next build` run per workflow rule).
+
 ## 2026-12-18 — Restore unoptimized pixel-exact `apology-photo` and `photo-02`
 
 - **Why:** User requested the exact original `photo-02` (ending beach photo) and `apology-photo` (couple photo) with zero quality loss.
