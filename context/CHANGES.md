@@ -2,6 +2,12 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-19 — Replace favicon, Apple icon, and Now Playing art with green `A` Wordle tile
+
+- **Why:** Match the Wordle theme across browser tab icon, iOS home-screen icon, and Lock Screen / `MediaSession` artwork.
+- **Changed:** Replaced `../app/app/icon.svg` (rounded `#538d4e` box with vector bold white `A`) and regenerated full-bleed square PNGs via `sharp`: `../app/app/apple-icon.png` (`180×180`), `../app/public/assets/cover-art-192.png` (`192×192`), and `../app/public/assets/cover-art-512.png` (`512×512`).
+- **Verified:** Visually inspected `../app/public/assets/cover-art-512.png` (crisp, centered bold white `A` on `#538d4e`). `next build` skipped per workflow rule; real iOS Safari / Lock Screen icon remains manual.
+
 ## 2026-12-19 — Restrict Cover `"Tap to begin"` strictly to the button
 
 - **Why:** Tapping empty background space on Cover previously triggered `begin()` alongside the button.
