@@ -2,6 +2,12 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-19 — Bump mobile Fraunces text size and switch body `opsz` to `36`
+
+- **Why:** Fraunces prose looked too small and thin on mobile (`17–21px`, `weight 340`, display `opsz 72`).
+- **Changed:** Updated `../app/components/Story.module.css`: `.prose` `clamp(21px, 3.2dvh, 26px)` (`line-height: 1.38`, `max-width: 24ch`, `weight 380`, `opsz 36`), `.secondary` `clamp(17px, 2.4dvh, 20px)` (`weight 380`, `opsz 36`), `.caption` `17px` (`weight 380`, `opsz 36`), `.endTitle` `clamp(42px, 11vw, 48px)` (`weight 380`), and `.endSign` `20px` (`weight 380`, `opsz 36`).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`; no `next build` run per workflow rule). Playwright screenshot check canceled when user requested immediate commit & push.
+
 ## 2026-12-19 — Fix `WordTiles` flip animation using explicit keyframes
 
 - **Why:** `var(--wt-to)` inside `@keyframes` combined with the parent `.wt` `scene-flip-in` prevented the per-tile `rotateX` color-swap flip from reading smoothly like `HI` / `AKANKSHA`.
