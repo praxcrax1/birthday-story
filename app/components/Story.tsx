@@ -1,12 +1,9 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
-import { Button } from "@/components/ui/button";
 import { Confetti } from "@/components/Confetti";
-import { Progress } from "@/components/Progress";
+import { Header } from "@/components/Progress";
 import { SceneContent } from "@/components/scenes/SceneContent";
-import { SoundIcon } from "@/components/SoundIcon";
 import type { AssetManifest } from "@/config/assets.config";
 import { CONFIG } from "@/config/settings";
 import { STORY } from "@/config/story.config";
@@ -15,23 +12,28 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScenes } from "@/hooks/useScenes";
 import styles from "./Story.module.css";
 
-const Grainient = dynamic(() => import("./ui/Grainient"), { ssr: false });
-const Particles = dynamic(() => import("./ui/Particles"), { ssr: false });
-const GRAINIENT_COLORS = ["#080506", "#12070a", "#2c0b15", "#19080d", "#090506"];
-const PARTICLE_COLORS = ["#fff5f7", "#f6c1cf", "#fff1d6"];
-const PARTICLE_STYLE = { position: "absolute", inset: 0, pointerEvents: "none" } as const;
-
 export function Story({ manifest }: { manifest: AssetManifest }) {
   const deckRef = useRef<HTMLElement>(null);
-  const scenes = useMemo(() => STORY.filter(scene => scene.kind !== "photo" || manifest.memory), [manifest.memory]);
-  const ids = useMemo(() => scenes.map(scene => scene.id), [scenes]);
+  const scenes = useMemo(() => STORY.filter((scene) => scene.kind !== "photo" || manifest.memory), [manifest.memory]);
+  const ids = useMemo(() => scenes.map((scene) => scene.id), [scenes]);
   const { activeIndex, visibleIndex, leftCover } = useScenes(ids, deckRef);
   const active = scenes[activeIndex];
+  const prevIndexRef = useRef<number | null>(null);
+  const [leavingIndex, setLeavingIndex] = useState<number | null>(null);
+  useEffect(() => {
+    const prev = prevIndexRef.current;
+    if (prev !== null && prev !== activeIndex) {
+      setLeavingIndex(prev);
+      const t = window.setTimeout(() => setLeavingIndex((cur) => (cur === prev ? null : cur)), 280);
+      prevIndexRef.current = activeIndex;
+      return () => window.clearTimeout(t);
+    }
+    prevIndexRef.current = activeIndex;
+  }, [activeIndex]);
   const quiet = active.chapter === 3;
-  const flatBackdrop = quiet && active.kind !== "apology";
+  const flatQuiet = quiet && active.kind !== "apology";
   const ending = active.kind === "ending";
-  const progressTheme = ending ? "light" : quiet ? "apology" : "default";
-  const labels = STORY.find(s => s.kind === "cover")!.text!;
+  const labels = STORY.find((s) => s.kind === "cover")!.text!;
   const reduced = useReducedMotion();
   const audioTarget = active.on?.audio ?? 0;
   const audioFadeMs = active.chapter === 1
@@ -120,14 +122,16 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
       window.clearTimeout(hideTimer);
     };
   }, [audio.available, audio.locked, leftCover, quiet]);
+
   const hintVisible = showHint && !gated && audio.locked && !quiet && audio.available && !soundHiddenOnEnding;
   const [burst, setBurst] = useState<{
     scene: string;
     count: number;
-    mode: "trophy" | "strip";
+    mode: "trophy" | "strip" | "top" | "tiles";
     origin?: { x: number; y: number };
   } | null>(null);
   const finishBurst = useCallback(() => setBurst(null), []);
+
   const handleSoundButtonClick = useCallback(() => {
     if (ending && !endingSoundVisible) {
       setEndingSoundVisible(true);
@@ -141,6 +145,7 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
       setEndingSoundVisible(false);
     }
   }, [ending, endingSoundVisible]);
+
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -162,115 +167,69 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
     if (kind === "achievement") {
       const timer = window.setTimeout(() => {
         fired.current.add(active.id);
-        const svgRect = document.querySelector(`#${active.id} svg`)?.getBoundingClientRect();
-        const origin = svgRect
-          ? { x: svgRect.left + svgRect.width * 0.5, y: svgRect.top + svgRect.height * 0.24 }
+        const targetRect = document.querySelector(`#${active.id} [aria-label="UNC"]`)?.getBoundingClientRect();
+        const origin = targetRect
+          ? { x: targetRect.left + targetRect.width * 0.5, y: targetRect.top + targetRect.height * 0.5 }
           : undefined;
         setBurst({ scene: active.id, count: CONFIG.CONFETTI_ACHIEVEMENT, mode: "trophy", origin });
-      }, 1200);
+      }, 900);
       return () => window.clearTimeout(timer);
     }
     fired.current.add(active.id);
-    setBurst({ scene: active.id, count: CONFIG.CONFETTI_FINAL, mode: "strip" });
+    setBurst({ scene: active.id, count: CONFIG.CONFETTI_FINAL, mode: "top" });
   }, [active, activeIndex, reduced, visible, visibleIndex]);
 
-  return <>
-    <div aria-hidden="true" className={styles.backdrop}>
-      <div className={styles.backdropLayer}>
-        {visible && !reduced && <>
-          <Grainient
-            colors={GRAINIENT_COLORS}
-            type="linear"
-            angle={145}
-            speed={0.18}
-            flow={0.42}
-            softness={1.1}
-            silk={0.22}
-            grainAmount={0.055}
-            grainSize={1.3}
-            grainAnimated={false}
-            contrast={1.04}
-            saturation={0.92}
-            interactive={false}
-            clickSwirl={false}
-            intro={false}
-            dpr={1}
-          />
-          <Particles
-            particleColors={PARTICLE_COLORS}
-            particleCount={200}
-            particleSpread={10}
-            speed={0.1}
-            particleBaseSize={240}
-            glow={0.5}
-            twinkle={0.45}
-            opacity={0.78}
-            moveParticlesOnHover
-            hoverEffect="parallax"
-            clickBurst={false}
-            shape="heart"
-            intro={false}
-            pixelRatio={1}
-            paused={flatBackdrop || ending}
-            style={PARTICLE_STYLE}
-          />
-        </>}
+  return (
+    <>
+      <div aria-hidden="true" className={styles.backdrop}>
+        <div className={styles.quietBackdrop} data-active={flatQuiet} />
       </div>
-      <div className={styles.quietBackdrop} data-active={flatBackdrop} />
-    </div>
-    {manifest.audio && <audio ref={audio.ref} src={manifest.audio} loop preload="auto" onError={audio.fail} />}
-    {audio.available && !quiet && <>
-      <Button
-        variant="ghost"
-        size="icon"
-        data-sound-toggle="true"
-        data-theme={ending ? "light-photo" : undefined}
-        data-ending-hidden={soundHiddenOnEnding ? "true" : undefined}
-        data-hint={hintVisible ? "true" : undefined}
-        className={styles.soundToggle}
-        onClick={handleSoundButtonClick}
-        aria-label={soundHiddenOnEnding ? "Show sound control" : "Sound"}
-        aria-pressed={soundHiddenOnEnding ? undefined : soundOn}
-      >
-        <SoundIcon enabled={soundOn} />
-      </Button>
-      <span className={`${styles.tQuiet} ${styles.soundHint}`} data-theme={ending ? "light-photo" : undefined} data-show={hintVisible} aria-hidden="true">
-        Tap for sound
-      </span>
-    </>}
-    <Progress index={activeIndex} total={scenes.length} theme={progressTheme} />
-    <main ref={deckRef} tabIndex={0} className={styles.deck} data-gated={gated} onScroll={handleDeckScroll}>
-      {scenes.map((scene, index) => (
-        <section
-          key={scene.id}
-          id={scene.id}
-          tabIndex={-1}
-          aria-label={scene.kind === "cover" ? labels[0] : undefined}
-          className={styles.scene}
-          data-chapter={scene.chapter}
-          data-kind={scene.kind}
-          data-theme={scene.kind === "ending" ? "light-photo" : undefined}
-          data-active={visibleIndex === index ? "true" : "false"}
-          onClick={
-            scene.kind === "cover" && gated
-              ? begin
-              : scene.kind === "ending" && endingSoundVisible
+      {burst && burst.scene === active.id && visible && !reduced && (
+        <Confetti key={burst.scene} count={burst.count} mode={burst.mode} origin={burst.origin} onDone={finishBurst} />
+      )}
+      {manifest.audio && <audio ref={audio.ref} src={manifest.audio} loop preload="auto" onError={audio.fail} />}
+      <Header
+        activeIndex={activeIndex}
+        totalScenes={scenes.length}
+        chapter={active.chapter}
+        ending={ending}
+        soundAvailable={audio.available}
+        soundOn={soundOn}
+        soundHiddenOnEnding={soundHiddenOnEnding}
+        hintVisible={hintVisible}
+        onSoundClick={handleSoundButtonClick}
+      />
+      <main ref={deckRef} tabIndex={0} className={styles.deck} data-gated={gated} onScroll={handleDeckScroll}>
+        {scenes.map((scene, index) => (
+          <section
+            key={scene.id}
+            id={scene.id}
+            tabIndex={-1}
+            aria-label={scene.kind === "cover" ? labels[0] : undefined}
+            className={styles.scene}
+            data-chapter={scene.chapter}
+            data-kind={scene.kind}
+            data-theme={scene.kind === "ending" ? "light-photo" : undefined}
+            data-active={visibleIndex === index ? "true" : "false"}
+            data-leaving={leavingIndex === index && visibleIndex !== index ? "true" : undefined}
+            onClick={
+              scene.kind === "ending" && endingSoundVisible
                 ? () => setEndingSoundVisible(false)
                 : undefined
-          }
-        >
-          <SceneContent
-            scene={scene}
-            manifest={manifest}
-            cueDismissed={scene.kind === "cover" ? !gated || leftCover : undefined}
-            nudge={scene.kind === "cover" ? nudge : undefined}
-            onNext={scene.kind === "cover" ? begin : undefined}
-          />
-        </section>
-      ))}
-    </main>
-    {burst && burst.scene === active.id && visible && !reduced && (
-      <Confetti key={burst.scene} count={burst.count} mode={burst.mode} origin={burst.origin} onDone={finishBurst} />
-    )}
-  </>;
+            }
+          >
+            <SceneContent
+              scene={scene}
+              manifest={manifest}
+              isActive={visibleIndex === index}
+              coverSolved={scene.kind === "cover" ? !gated : undefined}
+              cueDismissed={scene.kind === "cover" ? !gated || leftCover : undefined}
+              nudge={scene.kind === "cover" ? nudge : undefined}
+              onNext={scene.kind === "cover" ? begin : undefined}
+            />
+          </section>
+        ))}
+      </main>
+    </>
+  );
 }

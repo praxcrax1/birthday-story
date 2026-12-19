@@ -2,6 +2,125 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-19 — Restrict Cover `"Tap to begin"` strictly to the button
+
+- **Why:** Tapping empty background space on Cover previously triggered `begin()` alongside the button.
+- **Changed:** Removed `scene.kind === "cover" && gated ? begin` from the `<section>` `onClick` handler in `../app/components/Story.tsx` so only `<PillButton />` advances the Cover.
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`; no `next build` run per workflow rule).
+
+## 2026-12-19 — Merge Wordle copy on `games` and title `games-b` `"Here is a challenge for you"`
+
+- **Why:** Keep the full Wordle/Connections paragraph together above the 3-row Wordle board and give the playable Connections page a crisp intro line.
+- **Changed:** Updated `games` and `games-b` text in `../app/config/story.config.ts`.
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`; no `next build` run per workflow rule).
+
+## 2026-12-19 — Change `pasta` & `dessert` tile keywords to `PASTA` and `COOKIES`
+
+- **Why:** User requested `PASTA` for the cooking scene and `COOKIES` for the dessert scene.
+- **Changed:** Updated `KEYWORD_BY_SCENE` in `../app/components/scenes/SceneContent.tsx` (`pasta`: `"COOK"` → `"PASTA"`, `dessert`: `"DESSERT"` → `"COOKIES"`).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`; no `next build` run per workflow rule).
+
+## 2026-12-19 — Slim header, `dvh` scaling, playable 4-mistake Connections, remove sprites & `23` confetti
+
+- **Why:** Apply the responsive mobile sizing pass (`390×844` & `390×660`), split `games` into Page A (Wordle) + Page B (playable NYT Connections with 4 mistakes + auto-reveal), remove all pixel sprites in favor of auto-fitted green `WordTiles`, remove confetti from `anyway` (`23`), and fix the `360px` `UNC STATUS` clip + SSR shuffle hydration mismatch.
+- **Changed:**
+  - `../app/components/Story.module.css`: Removed header divider/bg; slimmed floating header to a single row of `6px` squares (`3px` gap) clear of the `28px` sound button; switched `.scene` to `100vh`/`-webkit-fill-available`/`100dvh` (`padding-top: 44px`), responsive `clamp(17px, 2.6dvh, 21px)` + `text-wrap: balance` prose, `height: min(52dvh, 427px)` `4:5` photos, `min(96px, 12dvh)` `23` tiles; deleted sprite CSS.
+  - Deleted `../app/components/wordle/GameIcon.tsx`; replaced sprite scenes (`badminton` → `BADMINTON`, `pasta` → `COOK`, `dessert` → `DESSERT`, `wheelchair` → `WHEELCHAIR`) with auto-fitting green `WordTiles` (`size={44}`, `min(size, calc((100vw - 48px - (n-1)*4px) / n))`).
+  - `../app/config/story.config.ts` & `../app/components/scenes/SceneContent.tsx`: Split `games` verbatim into `games` (3-row Wordle) and `games-b` (`PlayableConnections`).
+  - Created `../app/components/wordle/PlayableConnections.tsx` + CSS in `../app/app/globals.css`: NYT-faithful design (`"Create four groups of four!"`, `Mistakes Remaining: ● ● ● ●`, `Shuffle` / `Deselect All` / `Submit`, auto-reveals all remaining groups after 4 mistakes with controls hidden, stops touch/pointer/click propagation, client-only shuffle via `useEffect` to avoid hydration mismatch).
+  - `../app/components/wordle/StatsCard.tsx`: Removed trophy sprite and sized `UNC STATUS` tiles with `min(52px, calc((100vw - 48px - 30px) / 6))` so `360px` never clips.
+  - `../app/components/Story.tsx` & `../app/components/Confetti.tsx`: Removed confetti trigger from `anyway` (`23`) and anchored `achievement` confetti origin to the `UNC` row.
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck` (`exit 0`), and Playwright checks (`errors: 0`, `anywayCanvases: 0`, `sprites: 0`, `clipped: []` at `390×844` & `390×660`, `pb: {count: 31, rows: 1, overlapsBtn: false, gapPx: 38}`, `overflowWords: []`, `revealCheck: {bars: 4, controls: 0, msg: "Next time!"}`, `fit660: {bottom: 540, fits: true}`). Visually inspected `outputs/final-cx-check/*.png` and `outputs/no-sprites-review/sheet-844.jpg` + `sheet-660.jpg`. `next build` skipped per workflow rule.
+
+## 2026-12-19 — Editorial design pass on `theme/wordle` (Fraunces prose, 5 keywords, 96px `23`, box-free sprites, 3-row Wordle)
+
+- **Why:** Apply the calm editorial design pass pairing `Fraunces` story text with `Libre Franklin` game UI, promoting `23` to the single bold moment, restricting keywords to 5 scenes, removing sprite grid boxes, adding cherry `dessert`, tightening `games`, fixing `wish` confetti + photo framing, and fixing confetti layering.
+- **Changed:**
+  - `../app/app/layout.tsx`, `../app/styles/tokens.css`, `../app/app/globals.css`: Added `Fraunces` (`--font-serif`, `weight 340`, `opsz 72`, `SOFT 0`, `WONK 0`, `#EDE4D3`) alongside `Libre_Franklin` (`--font-sans` for tiles, progress, Connections bars, PillButton). Explicit `font-family` on `.wt-tile`.
+  - `../app/components/scenes/SceneContent.tsx`: Restricted keyword tiles strictly to 5 scenes at `34px` (`SOCIALS`, `GEM`, `SORRY` [`absent, present, absent, absent, absent`], `GRATEFUL`, `MOM DAD`); removed keywords from `badminton`, `pasta`, `dessert`, `tv`, `wheelchair`. Built `anyway` hero (`Anyway...` `17px #B4A59B`, `You’re turning` `21px #EDE4D3`, two `96px` green `2`/`3` tiles with `56px` digits and `10px` gap). Styled `wheelchair` subtitle (`but yk logistics`) as `17px #B4A59B`. Unified all photos to `4:5` `342px` borderless `object-fit: cover` frames (no filters).
+  - `../app/components/wordle/GameIcon.tsx`: Removed empty dark-grid cells (`filled` tiles only), raised to `12px` tiles / `2px` gap (`180px` left-aligned), added `R: "#b0243f"`, replaced `ART.dessert` with the cherry coupe map, and set `35ms` diagonal flip-in. Verified all 5 sprites at `1×`/`3×` (`outputs/design-pass-sprites/sprites-nobox.png`).
+  - `../app/components/wordle/ResultGrid.tsx` & `../app/components/wordle/ConnectionsGrid.tsx`: Removed empty 4th Wordle row (3 rows only: `CRANE`, `SLOPE`, `SMILE`). Updated Connections bars to `48px` tall, `8px` gap, `6px` radius, `11px` title, `13px` words (`11.5px` on long blue bar), `#1a1a1b` text.
+  - `../app/components/Confetti.tsx`, `../app/components/Story.tsx`, `../app/components/Story.module.css`: Added `mode: "top"` for `wish` (strictly top 35%, fading out before text). Triggered single confetti burst on `anyway` (`1550ms`). Moved `<Confetti />` before `<main>` and added `isolation: isolate` on `.deck` so all confetti composites behind text/tiles. Removed all-caps transforms outside tiles and Connections bars (sentence-case `"Achievement unlocked"`, `"(proof you’re hot)"`).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck` (`exit 0`), `390×844` Playwright capture across 16 scenes (`outputs/design-pass-review/story-sheet-390.jpg`, `ERRORS=0`): all 5 keywords `rows: 1`, `blueBar` `249px` inside `342px` (`lines: 1`, `wordleRows: 3`, `bottomPx: 700`, `overflow: false`), all 4 photos `342×428` (`ratio: 0.8`, `border: "0px"`, `filter: "none"`). Visually inspected sheet + close-ups. `next build` skipped per workflow rule.
+
+## 2026-12-19 — Remove text boxes, add `WordTiles` headers, update `wheelchair` sprite & fix Ch 3 bg
+
+- **Why:** Replace bordered text boxes with plain `#d7dadc` prose under single-row `WordTiles` keyword headers, adopt the supplied `13×13` `wheelchair` sprite, fix the darker `sorry-a` background, and verify `photo-01` colors against the raw file.
+- **Changed:**
+  - Added `../app/components/wordle/WordTiles.tsx` and verbatim `.wt` / `.wt-tile` CSS in `../app/app/globals.css` (triggered on `[data-active="true"]`, honoring `prefers-reduced-motion`).
+  - Removed borders/padding/submitting box rules from `.guessCard` in `../app/components/Story.module.css`; set `--text` and prose colors to `#d7dadc` (`24px`, `400`, `1.45` matching `QuietProse`).
+  - Wired keywords in `../app/components/scenes/SceneContent.tsx`: `TABLE`, `GEM`, `ROMCOM`, `TOUGH`, `COOK`, `DESSERT`, `MESSED` (`absent, present, absent, absent, absent, absent`), `GRATEFUL`, `LOGISTICS`, `MOM DAD` (no keyword on `portrait`).
+  - Replaced `ART.wheelchair` in `../app/components/wordle/GameIcon.tsx` with the supplied symmetric `13×13` map (verified at `1×` and `3×` in `outputs/wc-preview/wc-check.png`).
+  - Changed `--bg-quiet` in `../app/styles/tokens.css` from `#0b0b0c` to `#121213` so Chapter 3 matches every other scene's background.
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck` (`exit 0`), and `390×844` Playwright capture (`outputs/wordle-v6-tiles/story-sheet-390.jpg`, `ERRORS=0`): every keyword renders on `rows: 1`, `sorryBg` is `rgb(18, 18, 19)` matching `backdropBg`. Side-by-side comparison (`outputs/wordle-v6-tiles/photo-01-side-by-side.jpg`) confirmed `app/public/assets/photos/photo-01.jpg` is itself bright red club lighting and matches rendered colors identically (`filter: none`). `next build` skipped per workflow rule.
+
+## 2026-12-19 — Group `anyway` & `wheelchair` lines into single boxes and uncrop `table-photo`
+
+- **Why:** User requested combining both lines inside a single card on `anyway` and `wheelchair`, and removing cropping on the landscape `table-photo` (`cyber-hub-social.jpg`, `1024×682`).
+- **Changed:**
+  - `../app/components/wordle/GuessCard.tsx`: Added optional `lines?: readonly string[]` prop to render multiple paragraphs inside one card (`.prose + .prose` `10px` top margin in `../app/components/Story.module.css`).
+  - `../app/components/scenes/SceneContent.tsx`: Passed `lines` into one `<GuessCard />` on `anyway` (`["Anyway...", "You’re turning"]` with green `2`/`3` tiles below) and `wheelchair`, and added `uncropped` on `table-photo` `<MediaFrame />` (`.mediaBlockWide` + `.mediaUncropped > img` `aspect-ratio: auto; max-height: none; object-fit: contain;`).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck` (`exit 0`), and `390×844` Playwright capture (`outputs/wordle-v5-fixes/fixes-strip.jpg`, `ERRORS=0`). Visually confirmed all 3 scenes. `next build` skipped per workflow rule.
+
+## 2026-12-19 — Four targeted edits on `theme/wordle` (remove keyboard, update Connections, `You’re turning` + tiles, original `photo-01`)
+
+- **Why:** Apply the 4 requested edits only (no unrelated changes).
+- **Changed:**
+  - Deleted `../app/components/wordle/Keyboard.tsx`, removed its mount/import in `../app/components/scenes/SceneContent.tsx`, and removed keyboard CSS (`.keyboard`, `.keyboardRow`, `.key`) in `../app/components/Story.module.css`.
+  - Updated `CONNECTIONS` in `../app/components/wordle/ConnectionsGrid.tsx` (`FIRST DATE`: `SOCIAL, DOLO, DRINK, PG`; `LATE NIGHT`: `PASTA, ROADIES, ROMCOM, COOKIES`; `GAMES WE PLAY`: `WORDLE, CONNECTIONS, LINKEDIN, BADDY`; `JUST YOU`: `SMART, FUNNY, KIND, CARING`) with single-line uppercase fitting (`white-space: nowrap`, `9.5px`/`0.01em` on the blue bar).
+  - Updated `anyway` rendering in `../app/components/scenes/SceneContent.tsx` + `../app/components/Story.module.css` so `"You’re turning"` renders with no plain-text `"23"` and the green `2` `3` tiles sit directly below it (keeping flip + win-bounce and `story.config.ts` untouched).
+  - Removed `data-grade="red"` and global `filter: var(--photo-filter)` on `.media > img` (`filter: none; opacity: 1; mix-blend-mode: normal;`). Confirmed `../app/public/assets/photos/photo-01.jpg` is the unoptimized original from commit `9730345`.
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck` (`exit 0`), and `390×844` Playwright capture/checks (`outputs/wordle-v4-changes/changes-strip.jpg`, `ERRORS=0`, `imgFilter: "none"`, `imgOpacity: "1"`, `imgBlend: "normal"`, `blueBar.fits: true`, `blueBar.lines: 1`, `anyway.hasPlain23: false`). Visually inspected all 4 scenes. `next build` skipped per workflow rule.
+
+## 2026-12-19 — Restore `art.py` 13×13 pixel-tile mosaics in `GameIcon` on `theme/wordle`
+
+- **Why:** User preferred the `13×13` pixel-tile grids from `art.py` over the `16×16` outlined sprites.
+- **Changed:** Restored the exact `13×13` grids and palette (`W` `#ffffff`, `G` `#538d4e`, `Y` `#a08d2d`, `D` `#3a3a3c`, `L` `#818384`, empty `#1b1b1c`) in `../app/components/wordle/GameIcon.tsx` (`10px` tiles, `2px` gap = `154px`, keeping diagonal `40ms` flip-in reveal), updated `.spriteGrid`/`.spriteTile` in `../app/components/Story.module.css`, and removed unused `../app/config/sprites.ts`.
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck` (`exit 0`), and `390×844` Playwright capture of all 5 icon scenes (`outputs/wordle-pixel-icons/icons-strip.jpg`, `ERRORS=0`). `next build` skipped per workflow rule.
+
+## 2026-12-19 — Wordle v3 polish: white-on-yellow, scene-square progress, flips, Connections bars, 16×16 sprites, green `23` & `UNC STATUS`
+
+- **Why:** Apply the user's 7-point Wordle/Connections refinement spec on `theme/wordle` (retire `SceneArt`, enforce `#fff` text on all filled tiles, per-scene progress squares, scene-to-scene flips, shared `24px` left-aligned layout, Wordle `5×4` + Connections `4×4` solved bars, hand-authored `16×16` sprites iterated at `1×`/`3×`, green-only `23` tiles, cardless `UNC STATUS` tiles).
+- **Changed:**
+  - Deleted retired `../app/components/SceneArt.tsx` and `../app/components/SceneArt.css`.
+  - Created `../app/config/sprites.ts` with hand-authored `16×16` string-array maps (`badminton`, `wheelchair`, `pasta`, `dessert`, `trophy`; `W` `#d7dadc`, `X` `--absent`, single accent `G` or `Y` per sprite). Verified visually at `1×` and `3×` (`outputs/sprite-preview/preview.png`) across 3 iterations.
+  - Updated `../app/styles/tokens.css` (`--gutter: 24px`, `--tile-empty-border: #3a3a3c`, `--tile-text: #ffffff`, `--text-on-present: #ffffff`), `../app/components/Progress.tsx` (one `10px` square per scene, `4px` gap, wrapping clear of sound button), `../app/components/wordle/GameIcon.tsx` (`16×16` `8px`/`1.5px` grid with diagonal `40ms` flip reveal), `../app/components/wordle/ResultGrid.tsx` (`WORDLE_WORD = "SMILE"` `5×4` `34px` board), `../app/components/wordle/ConnectionsGrid.tsx` (`CONNECTIONS` `4×4` tiles morphing into `#f9df6d`/`#a0c35a`/`#b0c4ef`/`#ba81c5` full-width solved bars), `../app/components/wordle/StatsCard.tsx` (cardless trophy + `"Achievement unlocked"` + `52px` green `UNC` / `STATUS` tile rows + bounce), `../app/components/scenes/SceneContent.tsx`, `../app/components/Story.tsx`, and `../app/components/Story.module.css` (shared `24px` layout, unified `4:5` `300px` photo + non-italic caption, `rotateX` flip-in `550ms` / flip-out `250ms` transitions, green `56px` `23` tiles + 3× bounce, confetti `z-index: 1` behind `.deck`).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck` (`exit 0`), `git diff main -- app/config/story.config.ts` (`0` lines), `outputs/sprite-preview/preview.png`, and `390×844` Playwright capture across 15 scenes (`outputs/wordle-v3-review/sheet-390.jpg`; `ERRORS=0`, `overflow=false`, `darkOnYellow=0`, `progressOverlapsBtn=false`). Visually inspected key scenes. `next build` skipped per workflow rule.
+
+## 2026-12-19 — Replace `GameIcon` SVGs with 13×13 pixel-tile mosaics on `theme/wordle`
+
+- **Why:** Match the exact 13×13 Wordle pixel-tile icon grids (`badminton`, `wheelchair`, `pasta`, `dessert`, `trophy`) supplied by the user.
+- **Changed:** Replaced pictogram paths in `../app/components/wordle/GameIcon.tsx` with exact `13×13` SVG rounded-rect grids (`PALETTE`: `W` `#ffffff`, `G` `#538d4e`, `Y` `#a08d2d`, `D` `#3a3a3c`, `L` `#818384`, empty `#1b1b1c`, `px=22`, `gap=3`, `rx=2`, default `size=156`), bumped `trophy` size in `../app/components/wordle/StatsCard.tsx` to `104`, and simplified `.gameIcon` / removed unused `.wheelSpin` rules in `../app/components/Story.module.css`.
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck` (`exit 0`), and `390×844` Playwright capture (`outputs/wordle-pixel-icons/icons-strip.jpg`, `ERRORS=0`). Visually inspected all 5 rendered icons (`badminton`, `pasta`, `dessert`, `trophy`, `wheelchair`). `next build` skipped per workflow rule.
+
+## 2026-12-19 — Wordle Total Redesign (v2) on `theme/wordle`
+
+- **Why:** Replace the layered burgundy/Fraunces visual layer completely so every pixel reads as NYT Wordle / NYT Games while preserving all story text verbatim, photos, synchronous Cover audio unlock, scene order, and Chapter 3 silence.
+- **Changed:**
+  - `../app/styles/tokens.css`, `../app/app/layout.tsx`, `../app/app/globals.css`: Replaced Fraunces and burgundy/cream/ember tokens with true Wordle dark (`#121213`, `#0b0b0c` Ch 3 quiet, `#538d4e`, `#b59f3b`, `#3a3a3c`, `#565758`, `#818384`, `--conn-1..4`) and `Libre_Franklin` (`400`, `500`, `700`, `800`) only.
+  - Replaced `../app/components/Progress.tsx` with `Header` + `ChapterPips` (48px header, 4 pips: Ch1 green, Ch2 green, Ch3 gray after leaving Ch 3, Ch4 gold on ending; `showChapterPips` flag) and header sound button.
+  - Built Wordle v2 components under `../app/components/wordle/`: `Tile.tsx`, `WordRow.tsx` (with `aria-label` + `.srOnly` verbatim text), `GuessCard.tsx` (pops then submits to `absent`/`correct`/`present`), `QuietProse.tsx`, `KeyPill.tsx`, `PillButton.tsx` (`"Tap to begin"`), `Keyboard.tsx` (decorative 2-row Cover keyboard), `ResultGrid.tsx`, `ConnectionsGrid.tsx`, `StatsCard.tsx`, `GameIcon.tsx` (`112×112` flat tiles + 4px round-capped pictograms for `badminton`, `pasta`, `dessert`, `wheelchair`, `trophy`), and `ChapterPips.tsx`.
+  - Updated `../app/components/Story.tsx`, `../app/components/scenes/SceneContent.tsx`, `../app/components/Story.module.css`, and `../app/components/Confetti.tsx`: removed `Grainient` and `Particles` from the rendered story, mapped all 30 scenes per v2 spec (`HI` / `AKANKSHA` Cover, `GuessCard`s, `KeyPill`s, `games` twin `ResultGrid`s + `ConnectionsGrid`, `anyway` `2`/`3` tiles, `achievement` `StatsCard`, `wheelchair` slide + wheel spin, square tile-color confetti, unobstructed `#121213`-text `ending`).
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck` (`exit 0`), `git diff main -- app/config/story.config.ts` (`0` lines), Playwright `390×844` and `1280×800` captures across 15 scenes (`outputs/wordle-v2-review/sheet-390.jpg`, `sheet-1280.jpg`; `errors=0`, `totalSections=30`, `inputs=0`, `backdropCanvases=0`, `ch3Wordle=0`, `endWordle=0`, `overflow=false`). Visually inspected both contact sheets and key scenes. `next build` skipped per workflow rule; physical iOS/Android check pending.
+
+## 2026-12-19 — Wordle theme follow-up pass (items 1–11) on `theme/wordle`
+
+- **Why:** Apply Claude's 11 visual review fixes after inspecting the first `theme/wordle` screenshots (type scale/weight, full-width cover board + Enter key, dimmer backdrop/hearts, slit progress line, vertical centering, played-only `games` grids, `red` photo grade, centered `achievement` card, and `60px` `anyway` tiles).
+- **Changed:** Updated `../app/styles/tokens.css`, `../app/components/Progress.tsx`, `../app/components/ScrollCue.tsx`, `../app/components/SceneArt.tsx`, `../app/components/Story.tsx`, `../app/components/scenes/SceneContent.tsx`, and `../app/components/Story.module.css`. Ch 3, `apology`, `ending`, all story strings, and synchronous Cover audio unlock left untouched.
+- **Verified:** `npm.cmd run lint`, `npm.cmd run typecheck` (`exit 0`), `git diff main -- app/config/story.config.ts` (`0` lines), Playwright `390×844` + `1280×800` screenshots (`outputs/wordle-review-v2/sheet-390.jpg` and `sheet-1280.jpg`, `errors=0`, `inputs=0`, `ch3Wordle=0`, `endWordle=0`, `ch3Franklin=0`, `endFranklin=0`). Visual inspection confirmed all 11 fixes cleanly applied. `next build` skipped per workflow rule; physical iOS/Android check pending.
+
+## 2026-12-19 — Warm Editorial Wordle theme on `theme/wordle` branch
+
+- **Why:** Apply the Warm Editorial Wordle design document on an isolated branch (`theme/wordle`, branched from `main` `ea33adf`) without adding any puzzle gate or altering story prose verbatim.
+- **Changed:**
+  - `../app/styles/tokens.css`: Added warm Wordle tile tokens (`--tile-absent` `#2b2325`, `--tile-present` `#c9a35f` with `#170d0f` ink, `--tile-correct` `#4f6b3d`, `--sage` `#6f8a52`, `--conn-1..4`), card/border/progress/sound/motion vars, and commented `nyt-dark` fallback.
+  - `../app/app/layout.tsx` & `../app/app/globals.css`: Added `Libre_Franklin` (`600`/`700`, `--font-grotesk`) alongside `Fraunces` (`--font-serif`) and added `[data-chapter="3"] .wordle { display: none !important; }` safety net.
+  - Created `../app/components/wordle/TileRow.tsx` (`cover`, `digit`, `mini`, `badge` sizes, `showTileLetters` flag, reduced-motion safe) and `../app/components/wordle/ResultGrid.tsx` (`5×6` colour-only result grid + optional `ConnectionsMini`).
+  - Updated `../app/components/Progress.tsx` to a 5-segment chapter progress line preserving `default`/`apology`/`light` themes.
+  - Updated `../app/components/scenes/SceneContent.tsx`, `../app/components/Story.tsx`, and `../app/components/Story.module.css`: added Cover `5×2` `HELLO` / `SMILE` tile grid (synchronous `audio.unlock()` preserved), `games` twin `5×6` result grids (hers solved in 3, his unsolved in 6), `anyway` `2` `3` gold digit tiles, `achievement` card + 5 ember badge tiles, `.label` (`Libre Franklin`) on dates/labels, `--media-border` outside Ch 3 & `ending`, Ch 3 `.tQuiet` gentle `opsz 48` prose, and tile `pop`/`flip`/`bounce`/`shake` keyframes.
+  - Retuned `../app/components/Story.tsx` (`Grainient` `saturation: 0.78`, `grainAmount: 0.044`; `Particles` `particleCount: 160`), `../app/components/SceneArt.css` (`1.75px` stroke width), and `../app/components/Confetti.tsx` (`--crimson`, `--ember`, `--sage`, `--cream`).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed in `../app/` (`exit 0`; no `next build` run per workflow rule). Visual/dev-server review on `theme/wordle` and physical iOS/Android check pending.
+
 ## 2026-12-19 — Update `wish` scene copy with travel wish
 
 - **Why:** Incorporate Akanksha's love of travel into the Chapter 4 `wish` slide leading into the `ending` beach photo without using "wanderlust."

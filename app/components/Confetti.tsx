@@ -9,8 +9,7 @@ type Particle = {
   y: number;
   vx: number;
   vy: number;
-  width: number;
-  height: number;
+  size: number;
   color: string;
   angle: number;
   spin: number;
@@ -19,12 +18,12 @@ type Particle = {
 
 type ConfettiProps = {
   count: number;
-  mode: "trophy" | "strip";
+  mode: "trophy" | "strip" | "top" | "tiles";
   origin?: { x: number; y: number };
   onDone: () => void;
 };
 
-const TROPHY_DURATION_MS = 2800;
+const WORDLE_CONFETTI = ["#538d4e", "#b59f3b", "#ffffff", "#818384"] as const;
 
 export function Confetti({ count, mode, origin, onDone }: ConfettiProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -33,8 +32,11 @@ export function Confetti({ count, mode, origin, onDone }: ConfettiProps) {
     if (!canvas) return;
     const context = canvas.getContext("2d");
     if (!context) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) { onDone(); return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onDone();
+      return;
+    }
+
     let frame = 0;
     const start = performance.now();
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -47,43 +49,66 @@ export function Confetti({ count, mode, origin, onDone }: ConfettiProps) {
     };
     resize();
     window.addEventListener("resize", resize);
-    const palette = getComputedStyle(canvas);
-    const colorKeys = mode === "trophy"
-      ? ["--crimson", "--ember", "--cream"]
-      : ["--accent-bright", "--accent", "--text", "--ember"];
-    const colors = colorKeys.map(key => palette.getPropertyValue(key).trim());
-    const duration = mode === "trophy" ? TROPHY_DURATION_MS : CONFIG.CONFETTI_DURATION_MS;
-    const burstOrigin = origin ?? { x: window.innerWidth * 0.24, y: window.innerHeight * 0.34 };
+
+    const duration = CONFIG.CONFETTI_DURATION_MS;
+    const burstOrigin = origin ?? { x: window.innerWidth * 0.5, y: window.innerHeight * 0.34 };
     const half = Math.ceil(count / 2);
 
     const particles: Particle[] = Array.from({ length: count }, (_, i) => {
+      const size = 6 + Math.random() * 4;
       if (mode === "trophy") {
-        const spreadAngle = -Math.PI / 2 + (Math.random() - 0.5) * 1.95;
-        const speed = 3.8 + Math.random() * 4.2;
-        const drift = (Math.random() - 0.35) * 1.3;
+        const spreadAngle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+        const speed = 4 + Math.random() * 4.5;
         return {
-          x: burstOrigin.x + (Math.random() - 0.5) * 24,
-          y: burstOrigin.y + (Math.random() - 0.5) * 6,
-          vx: Math.cos(spreadAngle) * speed + drift,
+          x: burstOrigin.x + (Math.random() - 0.5) * 28,
+          y: burstOrigin.y + (Math.random() - 0.5) * 8,
+          vx: Math.cos(spreadAngle) * speed,
           vy: Math.sin(spreadAngle) * speed,
-          width: 2 + Math.random() * 2.5,
-          height: Math.random() > 0.45 ? 2.5 : 8,
-          color: colors[i % colors.length],
-          angle: Math.random() * Math.PI,
+          size,
+          color: WORDLE_CONFETTI[i % WORDLE_CONFETTI.length],
+          angle: Math.random() * Math.PI * 2,
           spin: (Math.random() - 0.5) * 0.14,
           spawnAt: i < half ? 0 : 120,
         };
       }
+      if (mode === "tiles") {
+        const spreadAngle = (Math.random() - 0.5) * Math.PI * 1.1;
+        const speed = 2.0 + Math.random() * 2.8;
+        return {
+          x: burstOrigin.x + (Math.random() - 0.5) * 140,
+          y: burstOrigin.y + (Math.random() - 0.5) * 18,
+          vx: Math.sin(spreadAngle) * speed,
+          vy: 0.4 + Math.random() * 1.8,
+          size: 5 + Math.random() * 4,
+          color: WORDLE_CONFETTI[i % WORDLE_CONFETTI.length],
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.14,
+          spawnAt: i < half ? 0 : 100,
+        };
+      }
+      if (mode === "top") {
+        // Constrained strictly inside top 35% of viewport, fading before text
+        return {
+          x: window.innerWidth * (0.08 + Math.random() * 0.84),
+          y: -10 - Math.random() * 40,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: 1.4 + Math.random() * 2.1,
+          size: 5 + Math.random() * 4,
+          color: WORDLE_CONFETTI[i % WORDLE_CONFETTI.length],
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.1,
+          spawnAt: Math.random() * 450,
+        };
+      }
       return {
-        x: window.innerWidth * (0.2 + Math.random() * 0.6),
-        y: window.innerHeight * 0.27,
+        x: window.innerWidth * (0.15 + Math.random() * 0.7),
+        y: window.innerHeight * 0.22,
         vx: (Math.random() - 0.5) * 7,
-        vy: -2 - Math.random() * 5,
-        width: 2 + Math.random() * 3,
-        height: Math.random() > .5 ? 2 : 9,
-        color: colors[i % colors.length],
-        angle: Math.random() * Math.PI,
-        spin: 0,
+        vy: -2.5 - Math.random() * 5,
+        size,
+        color: WORDLE_CONFETTI[i % WORDLE_CONFETTI.length],
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.12,
         spawnAt: 0,
       };
     });
@@ -94,47 +119,50 @@ export function Confetti({ count, mode, origin, onDone }: ConfettiProps) {
       const step = Math.min((now - previous) / 16.7, 2);
       previous = now;
       context.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      for (const particle of particles) {
-        if (elapsed < particle.spawnAt) continue;
-        particle.x += particle.vx * step;
-        particle.y += particle.vy * step;
-        particle.angle += particle.spin * step;
-        if (mode === "trophy") {
-          particle.vy = particle.vy * 0.993 + 0.15 * step;
-          particle.vx *= 0.986;
+
+      for (const p of particles) {
+        if (elapsed < p.spawnAt) continue;
+        p.x += p.vx * step;
+        p.y += p.vy * step;
+        p.angle += p.spin * step;
+        if (mode === "tiles") {
+          p.vy = p.vy * 0.992 + 0.09 * step;
+          p.vx *= 0.985;
+        } else if (mode === "top") {
+          p.vy = p.vy * 0.996 + 0.04 * step;
         } else {
-          particle.vy += .085 * step;
-          particle.vx *= .997;
+          p.vy = p.vy * 0.992 + 0.12 * step;
+          p.vx *= 0.988;
         }
 
-        let alpha = 1;
-        if (mode === "trophy") {
-          const life = (elapsed - particle.spawnAt) / (duration - particle.spawnAt);
-          const timeAlpha = life < 0.72 ? 1 : Math.max(0, 1 - (life - 0.72) / 0.28);
-          const bottomStart = window.innerHeight * 0.72;
-          const bottomEnd = window.innerHeight * 0.96;
-          const yAlpha = particle.y <= bottomStart ? 1 : Math.max(0, 1 - (particle.y - bottomStart) / (bottomEnd - bottomStart));
-          alpha = Math.min(timeAlpha, yAlpha);
-          if (alpha <= 0) continue;
+        const life = (elapsed - p.spawnAt) / (duration - p.spawnAt);
+        let alpha = life < 0.75 ? 1 : Math.max(0, 1 - (life - 0.75) / 0.25);
+        if (mode === "top") {
+          const fadeStart = window.innerHeight * 0.18;
+          const fadeEnd = window.innerHeight * 0.34;
+          const yAlpha = p.y <= fadeStart ? 1 : Math.max(0, 1 - (p.y - fadeStart) / (fadeEnd - fadeStart));
+          alpha = Math.min(alpha, yAlpha);
         }
+        if (alpha <= 0) continue;
 
         context.save();
         context.globalAlpha = alpha;
-        context.translate(particle.x, particle.y);
-        context.rotate(particle.angle);
-        context.fillStyle = particle.color;
-        if (particle.height === 2 || particle.height === 2.5) {
-          context.beginPath();
-          context.arc(0, 0, particle.width / 2, 0, Math.PI * 2);
-          context.fill();
-        } else context.fillRect(0, 0, particle.width, particle.height);
+        context.translate(p.x, p.y);
+        context.rotate(p.angle);
+        context.fillStyle = p.color;
+        context.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
         context.restore();
       }
+
       if (elapsed < duration) frame = requestAnimationFrame(draw);
       else onDone();
     };
     frame = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", resize); };
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", resize);
+    };
   }, [count, mode, onDone, origin]);
+
   return <canvas ref={canvasRef} className={styles.confetti} aria-hidden="true" />;
 }

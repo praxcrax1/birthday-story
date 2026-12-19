@@ -44,6 +44,9 @@ export const STORY: readonly SceneConfig[] = [
   { id: "games", chapter: 2, kind: "text", text: [
     "Playing Wordle and Connections with you is always fun. Okay, not that much. You always beat me at Wordle, and I can’t solve Connections for the love of god without your help."
   ], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
+  { id: "games-b", chapter: 2, kind: "text", text: [
+    "Here is a challenge for you"
+  ], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "badminton", chapter: 2, kind: "text", text: ["But I did beat you at badminton. (Only sometimes though — you gave me tough competition.)"], art: "badminton", on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "pasta", chapter: 2, kind: "text", text: [
     "I’m too lazy to cook, but somehow I always enjoyed doing it with you and making you eat all the things I made."

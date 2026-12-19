@@ -22,7 +22,7 @@ export function ScrollCue({
   return (
     <button
       type="button"
-      className={styles.cue}
+      className={`${styles.cue} wordle`}
       data-ready={ready}
       data-dismissed={dismissed}
       data-nudge={nudge ? "true" : undefined}
@@ -34,10 +34,7 @@ export function ScrollCue({
         onNext(event);
       }}
     >
-      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-        <path d="M5 9l7 7 7-7" />
-      </svg>
-      <span className={`${styles.tQuiet} ${styles.cueLabel}`}>Tap to begin</span>
+      Tap to begin
     </button>
   );
 }
