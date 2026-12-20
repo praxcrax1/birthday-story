@@ -2,6 +2,12 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-20 — Preserve full quality, uncropped film stills
+
+- **Why:** User requested that both rom-com images display in full and at original quality.
+- **Changed:** Copied the original `2048×1365` JPEG and `1024×716` WebP into `../app/public/assets/stills/`, replaced the converted second JPEG, updated `../app/config/assets.config.ts`, and gave film scenes natural landscape sizing in `../app/components/scenes/SceneContent.tsx` and `../app/components/Story.module.css`. Removed film processing from `../app/scripts/optimize-photos.mjs` and updated `../app/README.md`, [ASSETS.md](ASSETS.md), [ENGINEERING.md](ENGINEERING.md), and [PROJECT.md](PROJECT.md).
+- **Verified:** Public and exported film files match the source SHA-256 hashes; `npm.cmd run photos` processed only the table image. Lint and typecheck passed (`exit 0`), and `npm.cmd run build` completed (`exit 0`) after access to Google Fonts was available. Browser visual review remains pending because the user asked to stop Playwright.
+
 ## 2026-12-20 — Show full first-date table photo
 
 - **Why:** User asked for the image on the “This was our table” page to remain uncropped.

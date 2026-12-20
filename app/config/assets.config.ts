@@ -15,7 +15,7 @@ export const ASSETS = {
   audio: "audio/earrings.mp3",
   still: "stills/rom-com-still.jpg",
   stillFocal: "50% 46%",
-  still2: "stills/rom-com-still-2.jpg",
+  still2: "stills/rom-com-still-2.webp",
   still2Focal: "50% 35%",
 } as const;
 

@@ -14,12 +14,6 @@ for (const name of originals) {
   let file;
   if (name === "cyber-hub-social.jpg" || /^cyber-hub-social\.(?:jpeg|png|webp|heic)$/i.test(name)) {
     file = path.join("photos", name.replace(/\.[^.]+$/, ".jpg").toLowerCase());
-  } else if (name === "rom-com-still.jpg") {
-    // Inspected 2048 × 1365 slide. Inset from all four edges of the exposure.
-    pipeline = pipeline.extract({ left: 45, top: 32, width: 1956, height: 1304 });
-    file = "stills/rom-com-still.jpg";
-  } else if (/^rom-com-still-2\.(?:jpe?g|png|webp|heic)$/i.test(name)) {
-    file = "stills/rom-com-still-2.jpg";
   } else continue;
 
   const output = path.join(destination, file);

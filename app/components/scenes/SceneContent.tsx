@@ -37,12 +37,16 @@ function MediaFrame({
   focal,
   caption,
   hero = false,
+  width = 1200,
+  height = 1500,
 }: {
   src: string;
   alt: string;
   focal: string;
   caption?: string;
   hero?: boolean;
+  width?: number;
+  height?: number;
 }) {
   return (
     <div className={hero ? styles.endPhotoWrap : styles.mediaBlock}>
@@ -50,8 +54,8 @@ function MediaFrame({
         <Image
           src={src}
           alt={alt}
-          width={1200}
-          height={1500}
+          width={width}
+          height={height}
           loading="eager"
           style={{ "--focal": focal } as CSSProperties}
         />
@@ -237,7 +241,15 @@ export const SceneContent = memo(function SceneContent({
       return (
         <>
           {scene.kind === "film" &&
-            (filmSrc ? <MediaFrame src={filmSrc} alt={filmAlt} focal={filmFocal} /> : <Placeholder label="Film still" />)}
+            (filmSrc ? (
+              <MediaFrame
+                src={filmSrc}
+                alt={filmAlt}
+                focal={filmFocal}
+                width={scene.still === "still2" ? 1024 : 2048}
+                height={scene.still === "still2" ? 716 : 1365}
+              />
+            ) : <Placeholder label="Film still" />)}
           {keyword && <WordTiles {...keyword} />}
           <div className={styles.textStack}>
             {lines.map((line) => (

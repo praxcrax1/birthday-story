@@ -441,6 +441,22 @@
   object-fit: contain;
 }
 
+/* Keep both film stills at their original landscape proportions. */
+.scene[data-kind="film"] .mediaBlock {
+  width: min(100%, 520px, 74dvh);
+}
+
+.scene[data-kind="film"] .media {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.scene[data-kind="film"] .media > img {
+  height: auto;
+  object-fit: contain;
+}
+
 /* 23 hero scene (the ONE bold moment) */
 .anywayBlock {
   display: flex;

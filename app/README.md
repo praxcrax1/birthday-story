@@ -12,7 +12,7 @@ From this directory, run `npm ci`, then `npm run dev`. Run `npm run lint` and `n
 | --- | --- |
 | Soundtrack | Put Earrings by Malcolm Todd at `public/assets/audio/earrings.mp3`. The cover tap or speaker can start it. |
 | Solo and couple photos | Put originals in `photos-source/` as `photo-01`, `photo-02` and `apology-photo` with their original extension. Run `npm run photos` to auto-orient, strip metadata and export progressive JPEGs up to 1600 px. |
-| Film still | Keep the supplied slide as `photos-source/rom-com-still.jpg`. The photo script crops its measured black border and writes `public/assets/stills/rom-com-still.jpg`. A replacement slide may need a different crop in that script. |
+| Film stills | Keep the original `rom-com-still.jpg` and `rom-com-still-2.webp` in `public/assets/stills/`. The story displays both uncropped, and `prebuild` leaves them untouched. |
 | Sky | The black chart in `photos-source/star-sky-3pm.png` becomes `public/assets/sky/star-sky-3pm.webp`. SVG, PNG, JPG and WebP sky assets are supported. |
 | Map | The centred CyberHub street plan is `public/assets/maps/socials-cyberhub.svg`. The on-page OSM credit accompanies it. The other map treatments are in `../outputs/`. |
 
