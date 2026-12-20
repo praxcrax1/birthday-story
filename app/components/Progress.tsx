@@ -24,14 +24,11 @@ export function Header({
 }) {
   const quiet = chapter === 3;
   return (
-    <header
-      className={styles.header}
-      data-chapter={chapter}
-      data-ending={ending ? "true" : undefined}
-    >
+    <>
       {!ending && (
         <div
           className={styles.sceneProgress}
+          data-chapter={chapter}
           role="progressbar"
           aria-label="Story progress"
           aria-valuemin={1}
@@ -45,33 +42,35 @@ export function Header({
           />
         </div>
       )}
-      <div className={styles.headerRight}>
-        {soundAvailable && !quiet && (
-          <>
-            <button
-              type="button"
-              data-sound-toggle="true"
-              data-theme={ending ? "light-photo" : undefined}
-              data-ending-hidden={soundHiddenOnEnding ? "true" : undefined}
-              data-hint={hintVisible ? "true" : undefined}
-              className={styles.soundToggle}
-              onClick={onSoundClick}
-              aria-label={soundHiddenOnEnding ? "Show sound control" : "Sound"}
-              aria-pressed={soundHiddenOnEnding ? undefined : soundOn}
-            >
-              <SoundIcon enabled={soundOn} />
-            </button>
-            <span
-              className={styles.soundHint}
-              data-theme={ending ? "light-photo" : undefined}
-              data-show={hintVisible}
-              aria-hidden="true"
-            >
-              Tap for sound
-            </span>
-          </>
-        )}
-      </div>
-    </header>
+      <header className={styles.header} data-ending={ending ? "true" : undefined}>
+        <div className={styles.headerRight}>
+          {soundAvailable && !quiet && (
+            <>
+              <button
+                type="button"
+                data-sound-toggle="true"
+                data-theme={ending ? "light-photo" : undefined}
+                data-ending-hidden={soundHiddenOnEnding ? "true" : undefined}
+                data-hint={hintVisible ? "true" : undefined}
+                className={styles.soundToggle}
+                onClick={onSoundClick}
+                aria-label={soundHiddenOnEnding ? "Show sound control" : "Sound"}
+                aria-pressed={soundHiddenOnEnding ? undefined : soundOn}
+              >
+                <SoundIcon enabled={soundOn} />
+              </button>
+              <span
+                className={styles.soundHint}
+                data-theme={ending ? "light-photo" : undefined}
+                data-show={hintVisible}
+                aria-hidden="true"
+              >
+                Tap for sound
+              </span>
+            </>
+          )}
+        </div>
+      </header>
+    </>
   );
 }

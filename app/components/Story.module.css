@@ -30,7 +30,7 @@
   opacity: 1;
 }
 
-/* Slim floating header: quiet progress line (left) + sound button (right). */
+/* Sound control sits below the edge-to-edge progress line. */
 .header {
   position: fixed;
   z-index: 20;
@@ -40,8 +40,7 @@
   height: 28px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-end;
   pointer-events: none;
 }
 
@@ -59,22 +58,25 @@
 }
 
 .sceneProgress {
-  width: min(52vw, 220px);
-  height: 2px;
-  border-radius: 999px;
+  position: fixed;
+  z-index: 21;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
   overflow: hidden;
-  background: rgba(237, 228, 211, .16);
+  background: rgba(237, 228, 211, .1);
+  pointer-events: none;
 }
 
-.header[data-chapter="3"] .sceneProgress {
+.sceneProgress[data-chapter="3"] {
   opacity: .35;
 }
 
 .sceneProgressFill {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: rgba(237, 228, 211, .58);
+  background: rgba(237, 228, 211, .42);
   transition: width 350ms ease;
 }
 

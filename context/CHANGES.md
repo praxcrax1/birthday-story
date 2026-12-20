@@ -2,6 +2,12 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-20 — Place progress line at top edge
+
+- **Why:** User asked for a quieter progress bar spanning the full width at the very top, above the sound icon, without the header padding.
+- **Changed:** Moved the progress element outside the padded sound header in `../app/components/Progress.tsx`; set it to a full-width, fixed `1px` line at `top: 0` with a faint track and fill in `../app/components/Story.module.css`. Updated [PROJECT.md](PROJECT.md).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`). Visual review remains pending. No build was run, per the project workflow rule and the user's reminder.
+
 ## 2026-12-20 — Preserve full quality, uncropped film stills
 
 - **Why:** User requested that both rom-com images display in full and at original quality.
