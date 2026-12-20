@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
+import dynamic from "next/dynamic";
 import { Confetti } from "@/components/Confetti";
 import { Header } from "@/components/Progress";
 import { SceneContent } from "@/components/scenes/SceneContent";
@@ -11,6 +12,34 @@ import { useAudio } from "@/hooks/useAudio";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScenes } from "@/hooks/useScenes";
 import styles from "./Story.module.css";
+
+const Particles = dynamic(() => import("./ui/Particles"), { ssr: false });
+const HEART_COLORS = ["#fff5f7", "#f6c1cf", "#fff1d6"];
+const HEART_STYLE = { position: "absolute", inset: 0, pointerEvents: "none" } as const;
+
+function HeartParticles({ paused, light = false }: { paused: boolean; light?: boolean }) {
+  return (
+    <Particles
+      particleColors={HEART_COLORS}
+      particleCount={light ? 120 : 200}
+      particleSpread={10}
+      speed={0.1}
+      particleBaseSize={light ? 210 : 240}
+      glow={0.5}
+      twinkle={0.45}
+      opacity={light ? 0.55 : 0.78}
+      moveParticlesOnHover={!light}
+      hoverEffect="parallax"
+      clickBurst={false}
+      shape="heart"
+      intro={false}
+      pixelRatio={1}
+      lightMode={light}
+      paused={paused}
+      style={HEART_STYLE}
+    />
+  );
+}
 
 export function Story({ manifest }: { manifest: AssetManifest }) {
   const deckRef = useRef<HTMLElement>(null);
@@ -182,6 +211,11 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
   return (
     <>
       <div aria-hidden="true" className={styles.backdrop}>
+        {visible && !reduced && (
+          <div className={styles.heartBackdrop} data-hidden={flatQuiet || ending}>
+            <HeartParticles paused={flatQuiet || ending} />
+          </div>
+        )}
         <div className={styles.quietBackdrop} data-active={flatQuiet} />
       </div>
       {burst && burst.scene === active.id && visible && !reduced && (
@@ -227,6 +261,11 @@ export function Story({ manifest }: { manifest: AssetManifest }) {
               nudge={scene.kind === "cover" ? nudge : undefined}
               onNext={scene.kind === "cover" ? begin : undefined}
             />
+            {scene.kind === "ending" && ending && visible && !reduced && (
+              <div aria-hidden="true" className={styles.endingHearts}>
+                <HeartParticles paused={false} light />
+              </div>
+            )}
           </section>
         ))}
       </main>

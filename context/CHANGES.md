@@ -2,6 +2,12 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-20 — Restore floating heart backgrounds
+
+- **Why:** User wanted the earlier heart particle effect throughout the story, except the quiet apology pages, while keeping it on the couple photo.
+- **Changed:** Reused hollow-heart `Particles` in `../app/components/Story.tsx`; hid and paused the background effect on quiet apology buffers and text pages, retained it on the couple photo, and added a lighter sky-only layer on the ending. Added placement and fade rules in `../app/components/Story.module.css`; updated [PROJECT.md](PROJECT.md).
+- **Verified:** Live browser review at `390×844` and `1280×800` covered story, quiet apology, couple photo, and ending; user approved the preview. `npm.cmd run lint`, `npm.cmd run typecheck`, and `git diff --check` passed. No build was run per the explicit workflow rule.
+
 ## 2026-12-20 — Refine story paragraph rhythm and line breaks
 
 - **Why:** User requested a page-by-page readability pass after noticing a sentence start stranded at a line end.

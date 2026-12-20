@@ -16,6 +16,18 @@
   inset: 0;
   pointer-events: none;
   background: var(--bg);
+  overflow: hidden;
+}
+
+.heartBackdrop {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  transition: opacity 600ms ease;
+}
+
+.heartBackdrop[data-hidden="true"] {
+  opacity: 0;
 }
 
 .quietBackdrop {
@@ -697,6 +709,19 @@
   z-index: 2;
   padding: calc(var(--safe-top) + clamp(64px, 10svh, 88px)) max(var(--gutter), var(--safe-right)) 0 max(var(--gutter), var(--safe-left));
   color: var(--text-on-ending);
+}
+
+.scene[data-kind="ending"] > .endingHearts {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 55%;
+  z-index: 1;
+  pointer-events: none;
+  transform: none;
+  animation: none;
+  opacity: .65;
 }
 
 .endTitle {
