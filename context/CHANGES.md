@@ -2,6 +2,18 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-20 — Show full first-date table photo
+
+- **Why:** User asked for the image on the “This was our table” page to remain uncropped.
+- **Changed:** Gave only the table scene a responsive `1024:682` landscape frame and `object-fit: contain` in `../app/components/Story.module.css`; updated [PROJECT.md](PROJECT.md) and [ASSETS.md](ASSETS.md) to reflect the uncropped presentation.
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`); the user reviewed the page and said it was perfect. No build was run, per the explicit project workflow rule.
+
+## 2026-12-20 — Replace scene squares with thin progress line
+
+- **Why:** User found the Wordle-style progress squares distracting and requested a normal thin progress bar.
+- **Changed:** Replaced the per-scene square elements with one `2px` track and scene-based fill in `../app/components/Progress.tsx` and `../app/components/Story.module.css`. Kept numeric progress accessibility, dimmed the line in Chapter 3, and hid it on the ending. Updated [PROJECT.md](PROJECT.md).
+- **Verified:** `npm.cmd run lint` and `npm.cmd run typecheck` passed (`exit 0`). Live visual review remains pending; `next build` was skipped per the project workflow rule.
+
 ## 2026-12-19 — Fix `WordTiles` flip animation using explicit keyframes
 
 - **Why:** `var(--wt-to)` inside `@keyframes` combined with the parent `.wt` `scene-flip-in` prevented the per-tile `rotateX` color-swap flip from reading smoothly like `HI` / `AKANKSHA`.

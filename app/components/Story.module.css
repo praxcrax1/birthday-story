@@ -30,7 +30,7 @@
   opacity: 1;
 }
 
-/* Slim floating header: single-row 6px squares (left) + 28px sound button (right), zero divider/bg */
+/* Slim floating header: quiet progress line (left) + sound button (right). */
 .header {
   position: fixed;
   z-index: 20;
@@ -59,41 +59,23 @@
 }
 
 .sceneProgress {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 3px;
-  perspective: 400px;
+  width: min(52vw, 220px);
+  height: 2px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(237, 228, 211, .16);
 }
 
 .header[data-chapter="3"] .sceneProgress {
-  opacity: .45;
+  opacity: .35;
 }
 
-.sceneSquare {
-  width: 6px;
-  height: 6px;
-  flex-shrink: 0;
-  border-radius: 1px;
-  border: 1px solid var(--tile-empty-border);
-  background: transparent;
-  transform-origin: center;
-}
-
-.sceneSquare[data-state="seen"] {
-  background: var(--correct);
-  border-color: var(--correct);
-}
-
-.sceneSquare[data-state="current"] {
-  border-color: var(--tbd-border);
-  animation: square-flip 450ms ease both;
-}
-
-@keyframes square-flip {
-  0%   { transform: rotateX(0); background: transparent; border-color: var(--tbd-border); }
-  49%  { transform: rotateX(90deg); background: transparent; border-color: var(--tbd-border); }
-  50%  { transform: rotateX(90deg); background: var(--correct); border-color: var(--correct); }
-  100% { transform: rotateX(0); background: var(--correct); border-color: var(--correct); }
+.sceneProgressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: rgba(237, 228, 211, .58);
+  transition: width 350ms ease;
 }
 
 .soundToggle {
@@ -444,6 +426,21 @@
   display: block;
 }
 
+/* Show the full first-date table photo at its original landscape ratio. */
+.scene[data-kind="table"] .mediaBlock {
+  width: min(100%, 520px, 78dvh);
+}
+
+.scene[data-kind="table"] .media {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1024 / 682;
+}
+
+.scene[data-kind="table"] .media > img {
+  object-fit: contain;
+}
+
 /* 23 hero scene (the ONE bold moment) */
 .anywayBlock {
   display: flex;
@@ -732,7 +729,6 @@
     opacity: 1;
   }
 
-  .sceneSquare,
   .wordleBoardTile,
   .connSolvedBar,
   .tile,
@@ -745,6 +741,10 @@
 
   .connSolvedBar {
     opacity: 1;
+  }
+
+  .sceneProgressFill {
+    transition: none;
   }
 
   .tile[data-state="correct"] { background: var(--correct); border-color: var(--correct); color: var(--tile-text); }

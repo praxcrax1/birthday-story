@@ -6,7 +6,7 @@ Reconciled 2026-12-16. Keep private original media out of context. These paths d
 
 | Source | Gitignored `app/photos-source/` | Tracked `app/public/assets/` | Placement |
 | --- | --- | --- | --- |
-| User upload (`media_1797376037345_1de57a6a.jpg`) | `cyber-hub-social.jpg` | `photos/cyber-hub-social.jpg` (`1024×682`) | First-date booth photo (`table`, `table-photo`, 1:1 crop, `focal: "100% 60%"`), chapter 1 |
+| User upload (`media_1797376037345_1de57a6a.jpg`) | `cyber-hub-social.jpg` | `photos/cyber-hub-social.jpg` (`1024×682`) | First-date booth photo (`table`, `table-photo`), shown uncropped at its `1024:682` ratio in chapter 1 |
 | User upload (`media_1797533289882_5579a656.jpg`, unoptimized) | Not in `photos-source/` | `photos/photo-01.jpg` (`1712×2000`) | First solo photo (`her-1`, `memory`, `focal: "50% 60%"`, caption `"(proof you’re hot)"`), chapter 2 |
 | IMG_0907.PNG (`photo-02.png`, lossless EXIF strip) | `photo-02.png` (242,099 B) | `photos/photo-02.jpg` (`1206×1574`, `241,817` B) | Beach portrait (`her-2`, `birthday`), chapter 4 ending |
 | User upload (`media_1797370470377_3783480d.jpg`, unoptimized) | `apology-photo.jpg` (196,509 B) | `photos/apology-photo.jpg` (`768×1024`, `196,509` B) | Couple photo (`us-1`, `apology`), chapter 3 |

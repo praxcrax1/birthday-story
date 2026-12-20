@@ -38,10 +38,11 @@ export function Header({
           aria-valuemax={totalScenes}
           aria-valuenow={activeIndex + 1}
         >
-          {Array.from({ length: totalScenes }, (_, i) => {
-            const state = i < activeIndex ? "seen" : i === activeIndex ? "current" : "upcoming";
-            return <span key={i} className={styles.sceneSquare} data-state={state} aria-hidden="true" />;
-          })}
+          <span
+            className={styles.sceneProgressFill}
+            style={{ width: `${((activeIndex + 1) / totalScenes) * 100}%` }}
+            aria-hidden="true"
+          />
         </div>
       )}
       <div className={styles.headerRight}>
