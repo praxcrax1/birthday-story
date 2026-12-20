@@ -2,6 +2,18 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-20 — Refine story paragraph rhythm and line breaks
+
+- **Why:** User requested a page-by-page readability pass after noticing a sentence start stranded at a line end.
+- **Changed:** In `../app/config/story.config.ts`, grouped complete sentences into separate paragraphs on `first-date`, `drinks`, `clicked`, `pg`, `tv`, `sorry-b`, and `wish`; kept short semantic phrases together with nonbreaking spaces and one nonbreaking hyphen. Visible wording, scene order, and ending copy remain intact. Updated [PROJECT.md](PROJECT.md).
+- **Verified:** Visually read all 30 scenes at `390×844`, then checked affected text at `360×640` and desktop `1280×800` in the live dev server. All-scene browser layout probes found no scene or paragraph overflow at the tested widths. `npm.cmd run lint`, `npm.cmd run typecheck`, and `git diff --check` passed; no build was run per the project rule.
+
+## 2026-12-20 — Enlarge Fraunces story copy
+
+- **Why:** User requested larger Fraunces text throughout the story while preserving its line structure and leaving the final page alone.
+- **Changed:** Raised `.prose`, `.secondary`, and `.caption` font sizes in `../app/components/Story.module.css`; retained the text, `ch`-based widths, and separate ending typography. Updated [PROJECT.md](PROJECT.md).
+- **Verified:** Source diff confirms no copy, width, or ending-style changes. Lint and typecheck passed (`exit 0`); live wrapping was reviewed and refined in the following entry. No build was run, per the project workflow rule.
+
 ## 2026-12-20 — Place progress line at top edge
 
 - **Why:** User asked for a quieter progress bar spanning the full width at the very top, above the sound icon, without the header padding.

@@ -367,7 +367,7 @@
   font-family: var(--font-serif), Georgia, serif;
   font-weight: 340;
   font-variation-settings: "opsz" 72, "SOFT" 0, "WONK" 0;
-  font-size: clamp(17px, 2.6dvh, 21px);
+  font-size: clamp(18px, 2.8dvh, 23px);
   line-height: 1.42;
   color: var(--cream);
   max-width: 26ch;
@@ -379,7 +379,7 @@
   font-family: var(--font-serif), Georgia, serif;
   font-weight: 340;
   font-variation-settings: "opsz" 72, "SOFT" 0, "WONK" 0;
-  font-size: clamp(15px, 2.1dvh, 17px);
+  font-size: clamp(16px, 2.3dvh, 19px);
   line-height: 1.4;
   color: var(--taupe);
   max-width: 28ch;
@@ -392,7 +392,7 @@
   font-family: var(--font-serif), Georgia, serif;
   font-weight: 340;
   font-variation-settings: "opsz" 72, "SOFT" 0, "WONK" 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.35;
   color: var(--taupe);
 }
