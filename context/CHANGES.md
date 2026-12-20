@@ -2,6 +2,12 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-20 — Reframe couple-photo caption
+
+- **Why:** User selected a warmer reflection on crossing paths so the photo page closes the apology without continuing it.
+- **Changed:** Updated the `apology` caption in `../app/config/story.config.ts` and replaced its `GRATEFUL` Wordle keyword with `PATHS` in `../app/components/scenes/SceneContent.tsx`. Updated [PROJECT.md](PROJECT.md) without repeating private copy.
+- **Verified:** Source diff, `npm.cmd run lint`, `npm.cmd run typecheck`, and `git diff --check` passed. Browser preview remains unverified because the local dev server did not respond to a short probe. No build was run per the explicit workflow rule.
+
 ## 2026-12-20 — Restore floating heart backgrounds
 
 - **Why:** User wanted the earlier heart particle effect throughout the story, except the quiet apology pages, while keeping it on the couple photo.

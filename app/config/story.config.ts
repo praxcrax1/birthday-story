@@ -77,7 +77,7 @@ export const STORY: readonly SceneConfig[] = [
   { id: "sorry-b", chapter: 3, kind: "text", text: ["I’m sorry for the\u00A0hurt I caused you.", "You deserved better from me."], on: { audio: 0 } },
   { id: "sorry-c", chapter: 3, kind: "text", text: ["I know how much you wanted this to work."], on: { audio: 0 } },
   { id: "sorry-d", chapter: 3, kind: "text", text: ["So did I."], on: { audio: 0 } },
-  { id: "apology", chapter: 3, kind: "apology", text: ["Whatever happens, I’m grateful for what we had."], on: { audio: 0 } },
+  { id: "apology", chapter: 3, kind: "apology", text: ["Whatever happens, I’m glad our paths crossed."], on: { audio: 0 } },
   { id: "quiet-out", chapter: 3, kind: "quietBlank", on: { audio: 0 } },
   { id: "anyway", chapter: 4, kind: "text", text: ["Anyway...", "You’re turning 23."], on: { audio: CONFIG.AUDIO_RETURN_VOLUME } },
   { id: "achievement", chapter: 4, kind: "achievement", text: ["Achievement unlocked", "UNC STATUS"], on: { audio: CONFIG.AUDIO_RETURN_VOLUME, confetti: "achievement" } },

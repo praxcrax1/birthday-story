@@ -27,7 +27,7 @@ const KEYWORD_BY_SCENE: Record<string, KeywordSpec> = {
   dessert: { word: "COOKIES", size: 44 },
   wheelchair: { word: "WHEELCHAIR", size: 44 },
   "sorry-a": { word: "SORRY", tones: ["absent", "present", "absent", "absent", "absent"], size: 34 },
-  apology: { word: "GRATEFUL", size: 34 },
+  apology: { word: "PATHS", size: 34 },
   wish: { word: "MOM DAD", size: 34 },
 };
 
