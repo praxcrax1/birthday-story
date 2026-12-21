@@ -2,6 +2,44 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-21 — Move directly from badminton to cooking
+
+- Removed `spatial-awareness` from `../app/config/story.config.ts` at the user's request, restored the original `SceneContent.tsx` rendering condition, and updated [PROJECT.md](PROJECT.md).
+- Lint and typecheck passed. A source assertion confirmed 27 scenes and the sequence `badminton`, `pasta`, `pasta-b`.
+
+## 2026-12-21 — Add a secondary line to the Chapter 2 joke
+
+- Added a punchline to `spatial-awareness` in `../app/config/story.config.ts` and reused the `wheelchair` text layout in `../app/components/scenes/SceneContent.tsx` to keep both lines on one screen.
+- Lint and typecheck passed. Playwright verified the 28-scene sequence and matching secondary font size and color at 390×844 and 360×640.
+
+## 2026-12-21 — Revise the wheelchair punchline
+
+- Replaced the secondary line in `wheelchair` in `../app/config/story.config.ts` with the requested joke. Verified the exact text in source and checked the diff.
+
+## 2026-12-21 — Brighten the birthday reveal
+
+- Updated the introduction in `anyway` in `../app/config/story.config.ts` for a more celebratory transition. Typecheck passed and a source check confirmed the introduction stays separate from the animated age tiles.
+
+## 2026-12-21 — Shorten the cooking joke
+
+- Trimmed the first sentence of `pasta-b` in `../app/config/story.config.ts` for pacing. Kept the callback and scene order.
+- Lint and typecheck passed. A source check confirmed the 28 scenes and local sequence.
+
+## 2026-12-21 — Tighten the Chapter 2 sequence
+
+- Shortened `spatial-awareness` to one sentence and moved it after `badminton` in `../app/config/story.config.ts` to keep the portrait and compliments together. Updated [PROJECT.md](PROJECT.md).
+- Lint and typecheck passed. The 390×844 local preview confirmed the exact sentence, 28 scenes, and the transition from badminton through the joke to cooking.
+
+## 2026-12-21 — Personalize Chapter 2
+
+- Added `spatial-awareness` after `portrait` and replaced the two cooking passages in `../app/config/story.config.ts` with the approved anecdote and callback. Updated the 28-scene map in [PROJECT.md](PROJECT.md).
+- Lint and typecheck passed. The local Playwright preview confirmed the order, removal of the previous recipe line, and fit of all three scenes at 390×844 and 360×640.
+
+## 2026-12-21 — Revise the dessert scene
+
+- Updated `dessert` in `../app/config/story.config.ts` to express the shared joke in two paragraphs. Kept the existing tiles and scene order.
+- Lint and typecheck passed. Verified both paragraphs and the tiles fit in the local preview at 390×844 and 360×640 using keyboard entry.
+
 ## 2026-12-21 — Clarify the cover and shorten the story
 
 - **Why** The user approved a birthday-specific introduction and a shorter lead-in to the birthday reveal.

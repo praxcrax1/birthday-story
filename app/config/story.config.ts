@@ -53,10 +53,12 @@ export const STORY: readonly SceneConfig[] = [
   ], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "badminton", chapter: 2, kind: "text", text: ["But I did beat you at badminton. (Only sometimes though — you\u00A0gave me tough competition.)"], art: "badminton", on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "pasta", chapter: 2, kind: "text", text: [
-    "I’m too lazy to cook, but somehow I always enjoyed doing\u00A0it with you and making\u00A0you eat all the things I made."
+    "I’m too lazy to cook, but somehow I always loved cooking with you.",
+    "Me being the head chef and you being the sous‑chef, obviously."
   ], art: "pasta", on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "pasta-b", chapter: 2, kind: "text", text: [
-    "Your caramelized onion, garlic and mushroom pasta recipe has become my signature dish."
+    "I look annoyed when you add random stuff, but it always tastes better.",
+    "Proving, once again, that you’re always right."
   ], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "tv", chapter: 2, kind: "film", still: "still", text: [
     "I wasn’t much of a rom‑com fan and had barely seen any, but you legit changed my opinion about them.",
@@ -65,7 +67,10 @@ export const STORY: readonly SceneConfig[] = [
   { id: "tv-2", chapter: 2, kind: "film", still: "still2", text: [
     "This one too. Gotta finish watching part 2 and 3."
   ], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
-  { id: "dessert", chapter: 2, kind: "text", text: ["I shall always say no to dessert, unless it’s with you."], art: "dessert", on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
+  { id: "dessert", chapter: 2, kind: "text", text: [
+    "As much as we like to deny it, deep down we both love desserts, and I love that about us.",
+    "I’d rather have the extra calories than skip dessert with you."
+  ], art: "dessert", on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "detail", chapter: 2, kind: "text", text: [
     "I love how you have an eye for every little detail about the people you care about, and I think that is my favorite thing about you."
   ], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
@@ -77,9 +82,9 @@ export const STORY: readonly SceneConfig[] = [
   ], on: { audio: 0 } },
   { id: "apology", chapter: 3, kind: "apology", text: ["I’m really glad our paths crossed."], on: { audio: 0 } },
   { id: "quiet-out", chapter: 3, kind: "quietBlank", on: { audio: 0 } },
-  { id: "anyway", chapter: 4, kind: "text", text: ["You’re turning 23."], on: { audio: CONFIG.AUDIO_RETURN_VOLUME } },
+  { id: "anyway", chapter: 4, kind: "text", text: ["Woohoo, you’re turning 23."], on: { audio: CONFIG.AUDIO_RETURN_VOLUME } },
   { id: "achievement", chapter: 4, kind: "achievement", text: ["Achievement unlocked", "UNC STATUS"], on: { audio: CONFIG.AUDIO_RETURN_VOLUME, confetti: "achievement" } },
-  { id: "wheelchair", chapter: 4, kind: "wheelchair", text: ["I’d gift you a wheelchair if you were here.", "but yk logistics"], on: { audio: CONFIG.AUDIO_RETURN_VOLUME, wheelchair: true } },
+  { id: "wheelchair", chapter: 4, kind: "wheelchair", text: ["I’d gift you a wheelchair if you were here.", "did the ragebait work"], on: { audio: CONFIG.AUDIO_RETURN_VOLUME, wheelchair: true } },
   { id: "wish", chapter: 4, kind: "text", text: ["Big shout-out to your mom\u00A0and\u00A0dad.", "I’m a big fan of their work.", "I hope you have a blast and I hope this year takes you everywhere you’ve been wanting to go."], on: { audio: CONFIG.AUDIO_RETURN_VOLUME, confetti: "final" } },
   { id: "ending", chapter: 4, kind: "ending", text: ["Happy birthday, Akanksha.", "Peace out. xoxo"], on: { audio: CONFIG.AUDIO_RETURN_VOLUME } },
 ];
