@@ -76,7 +76,7 @@ export const STORY: readonly SceneConfig[] = [
   ], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "quiet-in", chapter: 3, kind: "quietBlank", on: { audio: 0 } },
   { id: "sorry-a", chapter: 3, kind: "text", text: [
-    "I’m sorry I wasn’t honest with you.",
+    "I’m sorry for the way I handled things.",
     "I know I hurt you and broke your trust.",
     "You deserved better from me."
   ], on: { audio: 0 } },
