@@ -79,7 +79,7 @@ export const STORY: readonly SceneConfig[] = [
   { id: "sorry-d", chapter: 3, kind: "text", text: ["So did I."], on: { audio: 0 } },
   { id: "apology", chapter: 3, kind: "apology", text: ["Whatever happens, I’m glad our paths crossed."], on: { audio: 0 } },
   { id: "quiet-out", chapter: 3, kind: "quietBlank", on: { audio: 0 } },
-  { id: "anyway", chapter: 4, kind: "text", text: ["Anyway...", "You’re turning 23."], on: { audio: CONFIG.AUDIO_RETURN_VOLUME } },
+  { id: "anyway", chapter: 4, kind: "text", text: ["You’re turning 23."], on: { audio: CONFIG.AUDIO_RETURN_VOLUME } },
   { id: "achievement", chapter: 4, kind: "achievement", text: ["Achievement unlocked", "UNC STATUS"], on: { audio: CONFIG.AUDIO_RETURN_VOLUME, confetti: "achievement" } },
   { id: "wheelchair", chapter: 4, kind: "wheelchair", text: ["I’d gift you a wheelchair if you were here.", "but yk logistics"], on: { audio: CONFIG.AUDIO_RETURN_VOLUME, wheelchair: true } },
   { id: "wish", chapter: 4, kind: "text", text: ["Big shout-out to your mom\u00A0and\u00A0dad.", "I’m a big fan of their work.", "I hope you have a blast and I hope this year takes you everywhere you’ve been wanting to go."], on: { audio: CONFIG.AUDIO_RETURN_VOLUME, confetti: "final" } },

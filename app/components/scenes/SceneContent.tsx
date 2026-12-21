@@ -176,8 +176,7 @@ export const SceneContent = memo(function SceneContent({
       if (scene.id === "anyway") {
         return (
           <div className={styles.anywayBlock}>
-            <p className={styles.secondary}>{lines[0]}</p>
-            <p className={styles.prose}>{(lines[1] ?? "").replace(/\s*23\.?$/, "")}</p>
+            <p className={styles.prose}>{(lines[0] ?? "").replace(/\s*23\.?$/, "")}</p>
             <WordRow
               word="23"
               label="23"

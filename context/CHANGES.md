@@ -2,6 +2,12 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-20 — Remove abrupt birthday transition
+
+- **Why:** User wanted the birthday reveal to follow the quiet section directly while retaining the existing Cover and Chapter 3 close.
+- **Changed:** Removed the verbal preface from the Chapter 4 opening in `../app/config/story.config.ts` and adjusted `../app/components/scenes/SceneContent.tsx` to render the remaining introduction with the `23` tiles. Updated [PROJECT.md](PROJECT.md).
+- **Verified:** Source diff, `npm.cmd run lint`, `npm.cmd run typecheck`, and `git diff --check` passed. Live visual review remains pending. No build was run per the explicit workflow rule.
+
 ## 2026-12-20 — Reframe couple-photo caption
 
 - **Why:** User selected a warmer reflection on crossing paths so the photo page closes the apology without continuing it.
