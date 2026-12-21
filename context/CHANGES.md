@@ -2,6 +2,12 @@
 
 Record every completed application or context change and fix as a compact entry. Include what changed, why, affected paths, and how it was verified. Keep active follow-up in [HANDOFF.md](HANDOFF.md); this file is history and is not part of default task loading.
 
+## 2026-12-21 — Clarify the cover and shorten the story
+
+- **Why** The user approved a birthday-specific introduction and a shorter lead-in to the birthday reveal.
+- **Changed** Updated `cover`, removed `tv-b`, consolidated the quiet text into `sorry-a`, and revised the `apology` caption in `../app/config/story.config.ts`. Kept both pauses and Chapter 4 intact. Updated the scene map in [PROJECT.md](PROJECT.md).
+- **Verified** Lint, typecheck, and diff checks passed. The local Playwright preview at 390×844 confirmed the 27-scene order, progress count, cover, quiet sequence, and age reveal. Some scenes reported excess scroll width, but visible content blocks fit after animation. No build.
+
 ## 2026-12-20 — Remove abrupt birthday transition
 
 - **Why:** User wanted the birthday reveal to follow the quiet section directly while retaining the existing Cover and Chapter 3 close.

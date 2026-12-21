@@ -17,7 +17,7 @@ export type SceneConfig = {
 };
 
 export const STORY: readonly SceneConfig[] = [
-  { id: "cover", chapter: 0, kind: "cover", text: ["Hi Akanksha,", "I made you something. Hope you like it."], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
+  { id: "cover", chapter: 0, kind: "cover", text: ["Hi Akanksha,", "I made you a little something for your birthday. Hope you like it."], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "table-photo", chapter: 1, kind: "table", label: "20/02/2025", text: [
     "We met at Socials, CyberHub, on our first date. This was our table."
   ], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
@@ -65,19 +65,17 @@ export const STORY: readonly SceneConfig[] = [
   { id: "tv-2", chapter: 2, kind: "film", still: "still2", text: [
     "This one too. Gotta finish watching part 2 and 3."
   ], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
-  { id: "tv-b", chapter: 2, kind: "text", text: [
-    "I’d say the same for trash TV, it’s\u00A0low-key fun to watch with you."
-  ], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "dessert", chapter: 2, kind: "text", text: ["I shall always say no to dessert, unless it’s with you."], art: "dessert", on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "detail", chapter: 2, kind: "text", text: [
     "I love how you have an eye for every little detail about the people you care about, and I think that is my favorite thing about you."
   ], on: { audio: CONFIG.AUDIO_NORMAL_VOLUME } },
   { id: "quiet-in", chapter: 3, kind: "quietBlank", on: { audio: 0 } },
-  { id: "sorry-a", chapter: 3, kind: "text", text: ["We had a good thing going, and I know I messed up."], on: { audio: 0 } },
-  { id: "sorry-b", chapter: 3, kind: "text", text: ["I’m sorry for the\u00A0hurt I caused you.", "You deserved better from me."], on: { audio: 0 } },
-  { id: "sorry-c", chapter: 3, kind: "text", text: ["I know how much you wanted this to work."], on: { audio: 0 } },
-  { id: "sorry-d", chapter: 3, kind: "text", text: ["So did I."], on: { audio: 0 } },
-  { id: "apology", chapter: 3, kind: "apology", text: ["Whatever happens, I’m glad our paths crossed."], on: { audio: 0 } },
+  { id: "sorry-a", chapter: 3, kind: "text", text: [
+    "I’m sorry I wasn’t honest with you.",
+    "I know I hurt you and broke your trust.",
+    "You deserved better from me."
+  ], on: { audio: 0 } },
+  { id: "apology", chapter: 3, kind: "apology", text: ["I’m really glad our paths crossed."], on: { audio: 0 } },
   { id: "quiet-out", chapter: 3, kind: "quietBlank", on: { audio: 0 } },
   { id: "anyway", chapter: 4, kind: "text", text: ["You’re turning 23."], on: { audio: CONFIG.AUDIO_RETURN_VOLUME } },
   { id: "achievement", chapter: 4, kind: "achievement", text: ["Achievement unlocked", "UNC STATUS"], on: { audio: CONFIG.AUDIO_RETURN_VOLUME, confetti: "achievement" } },
